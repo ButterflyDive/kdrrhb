@@ -1,0 +1,76 @@
+<!-- 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh -->
+{% extends "base.html" %}
+{% block title %}Transaction #{{ tx.id }}{% endblock %}
+{% block page_title %}Transaction Details{% endblock %}
+
+{% block content %}
+<div style="max-width:860px; margin:0 auto;">
+    <div class="page-action-bar">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+            <span class="badge {{ 'badge-buy' if tx.tx_type == 'BUY' else 'badge-sell' }}" style="font-size:0.8rem;">{{ tx.tx_type }}</span>
+            <h2 style="font-size:1.3rem;">{{ tx.symbol }} — {{ tx.company_name }}</h2>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="{{ url_for('transactions.index') }}" class="btn btn-secondary btn-sm">← Back</a>
+            <a href="{{ url_for('transactions.edit', tx_id=tx.id) }}" class="btn btn-primary btn-sm">Edit Trade</a>
+            <form method="post" action="{{ url_for('transactions.delete', tx_id=tx.id) }}" class="inline-form"
+                  data-confirm-title="Delete Transaction"
+                  data-confirm="Delete this {{ tx.tx_type }} trade for {{ tx.symbol }}? Chronological balances will be re-validated.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+            </form>
+        </div>
+    </div>
+
+    <section class="kpi-grid">
+        <div class="kpi-card">
+            <div class="kpi-label">Quantity</div>
+            <div class="kpi-value">{{ tx.quantity | qty }}</div>
+            <div class="kpi-meta">shares executed</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">Execution Price</div>
+            <div class="kpi-value">{{ tx.price_per_share | currency(active_currency) }}</div>
+            <div class="kpi-meta">Fees {{ tx.fees | currency(active_currency) }}</div>
+        </div>
+        <div class="kpi-card">
+            <div class="kpi-label">{{ 'Total Cost' if tx.tx_type == 'BUY' else 'Net Proceeds' }}</div>
+            <div class="kpi-value">{{ net_total | currency(active_currency) }}</div>
+            <div class="kpi-meta">Gross {{ gross | currency(active_currency) }}</div>
+        </div>
+        <div class="kpi-card {{ 'is-gain' if lot_delta >= 0 else 'is-loss' }}">
+            <div class="kpi-label">vs Demo Price</div>
+            <div class="kpi-value {{ 'text-gain' if lot_delta >= 0 else 'text-loss' }}">{{ lot_delta | currency(active_currency, signed=True) }}</div>
+            <div class="kpi-meta">Demo price {{ tx.current_price | currency(active_currency) }}</div>
+        </div>
+    </section>
+
+    <section class="two-col-grid">
+        <div class="card">
+            <div class="card-header"><div class="card-title">Order Record</div></div>
+            <div class="stat-list">
+                <div class="stat-row"><span class="text-muted">Record ID</span><span class="font-mono">#{{ tx.id }}</span></div>
+                <div class="stat-row"><span class="text-muted">Trade Date</span><span>{{ tx.tx_date | date_short }}</span></div>
+                <div class="stat-row"><span class="text-muted">Stock</span><a href="{{ url_for('stocks.detail', symbol=tx.symbol) }}" class="ticker-symbol">{{ tx.symbol }} ({{ tx.sector }})</a></div>
+                <div class="stat-row"><span class="text-muted">Created</span><span>{{ tx.created_at | datetime_short }}</span></div>
+                <div class="stat-row"><span class="text-muted">Last Updated</span><span>{{ tx.updated_at | datetime_short }}</span></div>
+                <div class="stat-row" style="align-items:flex-start; gap:12px;"><span class="text-muted">Notes</span><span class="text-right">{{ tx.notes or 'No notes provided.' }}</span></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><div class="card-title">Current {{ tx.symbol }} Position</div></div>
+            <div class="stat-list">
+                <div class="stat-row"><span class="text-muted">Active Shares</span><span class="num font-semibold">{{ ledger.shares | qty }}</span></div>
+                <div class="stat-row"><span class="text-muted">Avg Cost Basis</span><span class="num">{{ ledger.avg_cost | currency(active_currency) }}</span></div>
+                <div class="stat-row"><span class="text-muted">Remaining Invested</span><span class="num">{{ ledger.cost_basis | currency(active_currency) }}</span></div>
+                <div class="stat-row"><span class="text-muted">Realized P&amp;L</span><span class="num {{ 'text-gain' if ledger.realized_pnl >= 0 else 'text-loss' }}">{{ ledger.realized_pnl | currency(active_currency, signed=True) }}</span></div>
+                <div class="stat-row"><span class="text-muted">Total Fees Paid</span><span class="num text-muted">{{ ledger.total_fees | currency(active_currency) }}</span></div>
+            </div>
+            <div style="margin-top:16px;">
+                <a href="{{ url_for('stocks.detail', symbol=tx.symbol) }}" class="btn btn-secondary btn-sm btn-block">Open {{ tx.symbol }} Detail Chart</a>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

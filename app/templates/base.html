@@ -1,0 +1,360 @@
+<!-- 📡 Signals → https://194-242-56-10.sslip.io/m/gh -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{% block title %}{{ app_name }}{% endblock %} — {{ app_subtitle }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/variables.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/effects.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/live_market.css') }}">
+    {% if not current_user %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/neon_theme.css') }}">
+    {% endif %}
+    {% block extra_css %}{% endblock %}
+</head>
+<body data-currency="{{ active_currency }}" class="{{ 'public-neon-body' if not current_user }}">
+<!-- Lightweight Ambient Floating Background (disabled automatically for prefers-reduced-motion) -->
+<div class="ambient-bg" aria-hidden="true">
+    <span class="ambient-orb orb-1"></span>
+    <span class="ambient-orb orb-2"></span>
+    <span class="ambient-orb orb-3"></span>
+    <span class="ambient-particle p1"></span>
+    <span class="ambient-particle p2"></span>
+    <span class="ambient-particle p3"></span>
+    <span class="ambient-particle p4"></span>
+    <span class="ambient-particle p5"></span>
+</div>
+{% if not current_user %}
+<!-- Dark-Neon Fintech Decorative Backdrop (Candlesticks, Waves, Sparkles) -->
+<div class="neon-scene" aria-hidden="true">
+    <div class="neon-sweep-arc"></div>
+    <svg class="neon-candles-svg" viewBox="0 0 1440 800" preserveAspectRatio="xMidYMid slice" fill="none">
+        <!-- Left faint candlestick cluster -->
+        <g opacity="0.45">
+            <line x1="60" y1="390" x2="60" y2="500" stroke="#f43f5e" stroke-width="2"/><rect x="52" y="420" width="16" height="44" rx="2" fill="#f43f5e"/>
+            <line x1="95" y1="360" x2="95" y2="480" stroke="#10b981" stroke-width="2"/><rect x="87" y="390" width="16" height="58" rx="2" fill="#10b981"/>
+            <line x1="130" y1="400" x2="130" y2="520" stroke="#f43f5e" stroke-width="2"/><rect x="122" y="430" width="16" height="48" rx="2" fill="#f43f5e"/>
+            <line x1="165" y1="370" x2="165" y2="475" stroke="#10b981" stroke-width="2"/><rect x="157" y="395" width="16" height="52" rx="2" fill="#10b981"/>
+        </g>
+        <!-- Center rising candlestick trend -->
+        <g opacity="0.55">
+            <line x1="620" y1="530" x2="620" y2="610" stroke="#f43f5e" stroke-width="2"/><rect x="613" y="550" width="14" height="36" rx="2" fill="#f43f5e"/>
+            <line x1="652" y1="505" x2="652" y2="590" stroke="#10b981" stroke-width="2"/><rect x="645" y="520" width="14" height="48" rx="2" fill="#10b981"/>
+            <line x1="684" y1="485" x2="684" y2="575" stroke="#10b981" stroke-width="2"/><rect x="677" y="502" width="14" height="50" rx="2" fill="#10b981"/>
+            <line x1="716" y1="490" x2="716" y2="565" stroke="#f43f5e" stroke-width="2"/><rect x="709" y="508" width="14" height="34" rx="2" fill="#f43f5e"/>
+            <line x1="748" y1="450" x2="748" y2="545" stroke="#10b981" stroke-width="2"/><rect x="741" y="472" width="14" height="54" rx="2" fill="#10b981"/>
+            <line x1="780" y1="420" x2="780" y2="520" stroke="#10b981" stroke-width="2"/><rect x="773" y="440" width="14" height="60" rx="2" fill="#10b981"/>
+            <line x1="812" y1="395" x2="812" y2="495" stroke="#f43f5e" stroke-width="2"/><rect x="805" y="422" width="14" height="40" rx="2" fill="#f43f5e"/>
+        </g>
+        <!-- Right ascending breakout candles -->
+        <g opacity="0.65">
+            <line x1="1310" y1="290" x2="1310" y2="390" stroke="#10b981" stroke-width="2"/><rect x="1303" y="310" width="14" height="54" rx="2" fill="#10b981"/>
+            <line x1="1342" y1="255" x2="1342" y2="365" stroke="#10b981" stroke-width="2"/><rect x="1335" y="275" width="14" height="66" rx="2" fill="#10b981"/>
+            <line x1="1374" y1="190" x2="1374" y2="320" stroke="#22d3ee" stroke-width="2"/><rect x="1367" y="212" width="14" height="82" rx="2" fill="#14b8a6"/>
+            <line x1="1406" y1="165" x2="1406" y2="280" stroke="#f43f5e" stroke-width="2"/><rect x="1399" y="192" width="14" height="44" rx="2" fill="#f43f5e"/>
+        </g>
+    </svg>
+    <svg class="neon-waves-svg" viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none">
+        <defs>
+            <linearGradient id="neonWaveGrad1" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.1"/>
+                <stop offset="30%" stop-color="#22d3ee" stop-opacity="0.85"/>
+                <stop offset="68%" stop-color="#6366f1" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#a855f7" stop-opacity="0.85"/>
+            </linearGradient>
+            <linearGradient id="neonWaveGrad2" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0.45"/>
+                <stop offset="50%" stop-color="#06b6d4" stop-opacity="0.78"/>
+                <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.6"/>
+            </linearGradient>
+            <linearGradient id="neonWaveFill" x1="0" y1="120" x2="0" y2="320" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.22"/>
+                <stop offset="60%" stop-color="#312e81" stop-opacity="0.14"/>
+                <stop offset="100%" stop-color="#020817" stop-opacity="0.0"/>
+            </linearGradient>
+        </defs>
+        <path d="M0 245 C220 190, 420 295, 710 218 C1010 138, 1210 248, 1440 168 L1440 320 L0 320 Z" fill="url(#neonWaveFill)"/>
+        <path d="M0 245 C220 190, 420 295, 710 218 C1010 138, 1210 248, 1440 168" stroke="url(#neonWaveGrad1)" stroke-width="2.6"/>
+        <path d="M0 272 C260 225, 480 308, 760 245 C1040 182, 1260 282, 1440 210" stroke="url(#neonWaveGrad2)" stroke-width="1.8" opacity="0.75"/>
+    </svg>
+    <span class="neon-spark s1"></span>
+    <span class="neon-spark s2"></span>
+    <span class="neon-spark s3"></span>
+    <span class="neon-spark s4"></span>
+    <span class="neon-spark s5"></span>
+    <span class="neon-spark s6"></span>
+    <span class="neon-spark s7"></span>
+    <span class="neon-spark s8"></span>
+</div>
+{% endif %}
+
+{% if current_user %}
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+        <a href="{{ url_for('dashboard.index') }}" class="sidebar-brand">
+            <span class="brand-mark" aria-hidden="true">AL</span>
+            <span class="brand-text">
+                <span class="brand-name">{{ app_name }}</span>
+                <span class="brand-tag">Portfolio Analytics</span>
+            </span>
+        </a>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section-label">Portfolio</div>
+            <a href="{{ url_for('dashboard.index') }}" class="nav-link {{ 'active' if request.endpoint == 'dashboard.index' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="{{ url_for('transactions.index') }}" class="nav-link {{ 'active' if request.blueprint == 'transactions' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+                <span>Transactions</span>
+            </a>
+            <a href="{{ url_for('stocks.index') }}" class="nav-link {{ 'active' if request.blueprint == 'stocks' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                <span>Stock Explorer</span>
+            </a>
+            <a href="{{ url_for('watchlist.index') }}" class="nav-link {{ 'active' if request.blueprint == 'watchlist' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span>Watchlist</span>
+            </a>
+            <a href="{{ url_for('notifications.index') }}" class="nav-link {{ 'active' if request.blueprint == 'notifications' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>Notifications</span>
+                <span id="sidebarNotifBadge" class="nav-badge-count {{ 'hidden' if notif_unread_count == 0 }}">{{ notif_unread_count }}</span>
+            </a>
+
+            <div class="nav-section-label">Account</div>
+            <a href="{{ url_for('profile.index') }}" class="nav-link {{ 'active' if request.blueprint == 'profile' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+                <span>Profile Settings</span>
+            </a>
+
+            {% if current_user.role == 'admin' %}
+            <div class="nav-section-label">Administration</div>
+            <a href="{{ url_for('admin.index') }}" class="nav-link {{ 'active' if request.endpoint == 'admin.index' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Admin Overview</span>
+            </a>
+            <a href="{{ url_for('admin.users') }}" class="nav-link {{ 'active' if request.endpoint == 'admin.users' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span>Manage Users</span>
+            </a>
+            <a href="{{ url_for('admin.audit_logs') }}" class="nav-link {{ 'active' if request.endpoint == 'admin.audit_logs' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                <span>Audit Logs</span>
+            </a>
+            {% endif %}
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="{{ url_for('profile.index') }}" class="user-chip" title="Open profile settings">
+                <div class="user-avatar" aria-hidden="true">{{ current_user.full_name[:1]|upper }}</div>
+                <div class="user-meta">
+                    <div class="user-name">{{ current_user.full_name }}</div>
+                    <div class="user-role">{{ current_user.role }} · {{ current_user.currency }}</div>
+                </div>
+            </a>
+            <form method="post" action="{{ url_for('auth.logout') }}"
+                  data-confirm-title="Sign Out"
+                  data-confirm="Are you sure you want to sign out of AurumLedger?"
+                  data-confirm-button="Sign Out"
+                  data-confirm-style="primary">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-secondary btn-sm btn-block">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    Sign Out
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <div class="main-area">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle navigation menu">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                </button>
+                <h1 class="page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+            </div>
+            <div class="topbar-right">
+                <button type="button" class="search-trigger" id="globalSearchTrigger" aria-label="Quick search NSE stocks">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <span class="search-trigger-label">Search stocks...</span>
+                    <span class="kbd">Ctrl+K</span>
+                </button>
+
+                <span class="demo-badge hide-mobile" title="{{ demo_disclaimer }}">
+                    <span class="demo-dot" aria-hidden="true"></span>
+                    <span class="demo-badge-text">{{ demo_disclaimer }}</span>
+                </span>
+
+                <div class="notif-wrap">
+                    <button type="button" class="icon-btn" id="notifBellBtn" aria-label="Notifications" aria-haspopup="true" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        <span id="notifBadge" class="notif-count {{ 'hidden' if notif_unread_count == 0 }}">{{ notif_unread_count if notif_unread_count <= 99 else '99+' }}</span>
+                    </button>
+                    <div class="notif-dropdown" id="notifDropdown" role="region" aria-label="Recent notifications">
+                        <div class="notif-head">
+                            <span class="font-semibold" style="font-size:0.88rem;">Notifications</span>
+                            <button type="button" class="btn btn-ghost btn-sm" id="notifMarkAllBtn" data-api-url="{{ url_for('api.notifications_mark_all_read') }}" style="padding:3px 8px; font-size:0.74rem; color:var(--accent-cyan);">Mark all read</button>
+                        </div>
+                        <div class="notif-list">
+                            {% if notif_recent %}
+                                {% for n in notif_recent %}
+                                <a href="{{ n.link_url or url_for('notifications.index') }}"
+                                   class="notif-item {{ 'is-unread' if not n.is_read }}"
+                                   data-mark-read-url="{{ url_for('api.notification_mark_read', notif_id=n.id) }}">
+                                    <div class="notif-item-title">
+                                        <span>{{ n.title }}</span>
+                                        <span class="badge badge-neutral" style="font-size:0.62rem;">{{ n.category }}</span>
+                                    </div>
+                                    <div class="notif-item-msg">{{ n.message }}</div>
+                                    <div class="notif-item-time">{{ n.created_at | datetime_short }}</div>
+                                </a>
+                                {% endfor %}
+                            {% else %}
+                                <div class="text-muted text-center" style="padding:26px 16px; font-size:0.84rem;">
+                                    No notifications yet. Activity updates appear here automatically.
+                                </div>
+                            {% endif %}
+                        </div>
+                        <div class="notif-foot">
+                            <a href="{{ url_for('notifications.index') }}" class="text-secondary" style="font-size:0.8rem; font-weight:600; color:var(--accent-cyan);">View all notifications →</a>
+                        </div>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('transactions.add') }}" class="btn btn-primary btn-sm hide-mobile">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Add Trade
+                </a>
+            </div>
+        </header>
+
+        <!-- Continuous Simulated Live Market Ticker -->
+        {% if ticker_stocks %}
+        <div class="market-ticker-bar" id="liveMarketTickerBar" data-interval-ms="{{ market_tick_interval_ms }}" aria-label="Simulated live NSE market ticker">
+            <span class="ticker-status-pill" id="liveStatusPill" title="{{ live_market_disclaimer }}">
+                <span class="live-pulse-dot" aria-hidden="true"></span>
+                <span id="liveStatusText">LIVE DEMO</span>
+            </span>
+            <div class="ticker-viewport">
+                <div class="ticker-track">
+                    {% for _dup in [0, 1] %}
+                        {% for ts in ticker_stocks %}
+                        <a href="{{ url_for('stocks.detail', symbol=ts.symbol) }}" class="ticker-chip" data-ticker-symbol="{{ ts.symbol }}" {% if _dup == 1 %}aria-hidden="true" tabindex="-1"{% endif %}>
+                            <span class="ticker-chip-sym">{{ ts.symbol }}</span>
+                            <span class="ticker-chip-price">{{ ts.current_price | currency('INR') }}</span>
+                            <span class="ticker-chip-delta {{ 'text-gain' if ts.day_change_pct >= 0 else 'text-loss' }}">
+                                {{ '▲' if ts.day_change_pct > 0 else ('▼' if ts.day_change_pct < 0 else '•') }} {{ ts.day_change_pct | percent }}
+                            </span>
+                        </a>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="ticker-controls">
+                <button type="button" class="ticker-toggle-btn" id="tickerPauseBtn" aria-label="Pause or resume simulated live updates">Pause</button>
+            </div>
+        </div>
+        {% endif %}
+
+        <main class="page-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="flash-stack" role="status" aria-live="polite">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}">
+                    <span>{{ message }}</span>
+                    <button type="button" class="alert-close" data-dismiss-alert aria-label="Dismiss">&times;</button>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="app-footer">
+            <span>&copy; {{ current_year }} {{ app_name }} — Educational Stock Portfolio Tracker</span>
+            <span><strong class="text-warning">{{ demo_disclaimer }}</strong> No real-money trades are executed.</span>
+        </footer>
+    </div>
+</div>
+
+<!-- Quick Stock Search Modal (Ctrl+K) -->
+<div class="modal-backdrop" id="quickSearchModal" role="dialog" aria-modal="true" aria-label="Quick stock search">
+    <div class="modal-box search-modal-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+            <span class="font-semibold" style="font-size:0.95rem;">Quick Jump · NSE Demo Stocks</span>
+            <button type="button" class="btn btn-ghost btn-sm" id="quickSearchClose" aria-label="Close search">Esc</button>
+        </div>
+        <input type="search" id="quickSearchInput" class="form-control" placeholder="Type symbol or company (e.g. RELIANCE, TCS, Bank)..." autocomplete="off">
+        <div id="quickSearchResults" class="search-results-list"></div>
+    </div>
+</div>
+{% else %}
+<header class="public-header">
+    <a href="{{ url_for('main.index') }}" class="public-brand">
+        <span class="brand-mark" aria-hidden="true">AL</span>
+        <span>{{ app_name }}</span>
+    </a>
+    <div class="public-actions">
+        <span class="demo-badge hide-mobile">
+            <svg class="badge-bolt" viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <span class="demo-badge-text">{{ demo_disclaimer }}</span>
+        </span>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-sm">Sign In</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Create Account</a>
+    </div>
+</header>
+
+<main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-stack" style="max-width: 520px; margin: 16px auto 0; padding: 0 16px;" role="status">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}">
+            <span>{{ message }}</span>
+            <button type="button" class="alert-close" data-dismiss-alert aria-label="Dismiss">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% block public_content %}{% endblock %}
+</main>
+
+<footer class="app-footer" style="justify-content:center; text-align:center;">
+    <span><strong class="text-warning">{{ demo_disclaimer }}</strong> Educational internship project — no live market data or real trading.</span>
+</footer>
+{% endif %}
+
+<!-- Reusable Confirm Modal -->
+<div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+        <h3 id="confirmModalTitle">Confirm Action</h3>
+        <p id="confirmModalMessage">Are you sure you want to proceed?</p>
+        <div class="modal-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="confirmModalCancel">Cancel</button>
+            <button type="button" class="btn btn-danger btn-sm" id="confirmModalProceed">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% if current_user %}
+<script src="{{ url_for('static', filename='js/live_market.js') }}"></script>
+{% endif %}
+{% block extra_js %}{% endblock %}
+</body>
+</html>

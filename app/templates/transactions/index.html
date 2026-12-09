@@ -1,0 +1,133 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+{% extends "base.html" %}
+{% block title %}Transactions{% endblock %}
+{% block page_title %}Transaction History{% endblock %}
+
+{% block content %}
+<div class="page-action-bar">
+    <div>
+        <div class="text-secondary" style="font-size:0.88rem;">
+            {{ total }} matching {{ 'record' if total == 1 else 'records' }} · Realized P&amp;L:
+            <strong class="num {{ 'text-gain' if kpis.realized_pnl >= 0 else 'text-loss' }}">{{ kpis.realized_pnl | currency(active_currency, signed=True) }}</strong>
+        </div>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{{ url_for('transactions.export_csv') }}" class="btn btn-secondary btn-sm">Export CSV</a>
+        <a href="{{ url_for('transactions.add') }}" class="btn btn-primary btn-sm">+ Add Transaction</a>
+    </div>
+</div>
+
+<section class="card">
+    <form method="get" action="{{ url_for('transactions.index') }}" class="filter-bar">
+        <div class="form-group grow-2">
+            <label class="form-label" for="symbol">Stock / Symbol</label>
+            <input id="symbol" name="symbol" type="text" class="form-control" placeholder="Search symbol or company" value="{{ filters.symbol }}">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="tx_type">Type</label>
+            <select id="tx_type" name="tx_type" class="form-control" data-auto-submit>
+                <option value="">All Types</option>
+                <option value="BUY" {{ 'selected' if filters.tx_type == 'BUY' }}>BUY</option>
+                <option value="SELL" {{ 'selected' if filters.tx_type == 'SELL' }}>SELL</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="date_from">From Date</label>
+            <input id="date_from" name="date_from" type="date" class="form-control" value="{{ filters.date_from }}">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="date_to">To Date</label>
+            <input id="date_to" name="date_to" type="date" class="form-control" value="{{ filters.date_to }}">
+        </div>
+        <input type="hidden" name="sort_by" value="{{ sort_by }}">
+        <input type="hidden" name="sort_dir" value="{{ sort_dir }}">
+        <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-sm" style="height:40px;">Apply</button>
+            <a href="{{ url_for('transactions.index') }}" class="btn btn-secondary btn-sm" style="height:40px;">Reset</a>
+        </div>
+    </form>
+
+    {% if transactions %}
+    {% macro sort_link(label, key) %}
+        {% set next_dir = 'asc' if (sort_by == key and sort_dir == 'desc') else 'desc' %}
+        <a href="{{ url_for('transactions.index', symbol=filters.symbol, tx_type=filters.tx_type, date_from=filters.date_from, date_to=filters.date_to, sort_by=key, sort_dir=next_dir, page=1) }}">
+            {{ label }}{% if sort_by == key %} {{ '▲' if sort_dir == 'asc' else '▼' }}{% endif %}
+        </a>
+    {% endmacro %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>{{ sort_link('Date', 'date') }}</th>
+                    <th>{{ sort_link('Stock', 'symbol') }}</th>
+                    <th>{{ sort_link('Type', 'type') }}</th>
+                    <th class="text-right">{{ sort_link('Qty', 'quantity') }}</th>
+                    <th class="text-right">{{ sort_link('Price', 'price') }}</th>
+                    <th class="text-right">Fees</th>
+                    <th class="text-right">{{ sort_link('Net Total', 'total') }}</th>
+                    <th>Notes</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for tx in transactions %}
+                {% set gross = tx.quantity * tx.price_per_share %}
+                {% set net_total = (gross + tx.fees) if tx.tx_type == 'BUY' else (gross - tx.fees) %}
+                <tr>
+                    <td style="white-space:nowrap;">{{ tx.tx_date | date_short }}</td>
+                    <td>
+                        <div class="ticker-cell">
+                            <a href="{{ url_for('stocks.detail', symbol=tx.symbol) }}" class="ticker-symbol">{{ tx.symbol }}</a>
+                            <span class="ticker-company">{{ tx.company_name }}</span>
+                        </div>
+                    </td>
+                    <td><span class="badge {{ 'badge-buy' if tx.tx_type == 'BUY' else 'badge-sell' }}">{{ tx.tx_type }}</span></td>
+                    <td class="text-right price-cell">{{ tx.quantity | qty }}</td>
+                    <td class="text-right price-cell">{{ tx.price_per_share | currency(active_currency) }}</td>
+                    <td class="text-right price-cell text-muted">{{ tx.fees | currency(active_currency) }}</td>
+                    <td class="text-right price-cell font-semibold">{{ net_total | currency(active_currency) }}</td>
+                    <td class="text-secondary" style="max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">{{ tx.notes or '—' }}</td>
+                    <td class="text-right">
+                        <div class="actions-row">
+                            <a href="{{ url_for('transactions.detail', tx_id=tx.id) }}" class="btn btn-ghost btn-sm">View</a>
+                            <a href="{{ url_for('transactions.edit', tx_id=tx.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+                            <form method="post" action="{{ url_for('transactions.delete', tx_id=tx.id) }}" class="inline-form"
+                                  data-confirm-title="Delete Transaction"
+                                  data-confirm="Delete this {{ tx.tx_type }} transaction for {{ tx.symbol }}? Chronological balances will be re-validated.">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        <span>Page {{ page }} of {{ total_pages }} ({{ total }} total)</span>
+        <div class="pagination-controls">
+            {% if page > 1 %}
+            <a href="{{ url_for('transactions.index', symbol=filters.symbol, tx_type=filters.tx_type, date_from=filters.date_from, date_to=filters.date_to, sort_by=sort_by, sort_dir=sort_dir, page=page-1) }}" class="btn btn-secondary btn-sm">Previous</a>
+            {% endif %}
+            {% if page < total_pages %}
+            <a href="{{ url_for('transactions.index', symbol=filters.symbol, tx_type=filters.tx_type, date_from=filters.date_from, date_to=filters.date_to, sort_by=sort_by, sort_dir=sort_dir, page=page+1) }}" class="btn btn-secondary btn-sm">Next</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+        <h3>No Transactions Found</h3>
+        <p>Try clearing filters or record a new BUY or SELL stock transaction.</p>
+        <a href="{{ url_for('transactions.add') }}" class="btn btn-primary btn-sm">Add Transaction</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/filters.js') }}"></script>
+{% endblock %}

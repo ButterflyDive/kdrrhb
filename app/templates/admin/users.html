@@ -1,0 +1,118 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+{% extends "base.html" %}
+{% block title %}Manage Users{% endblock %}
+{% block page_title %}User Management{% endblock %}
+
+{% block content %}
+<section class="card">
+    <form method="get" action="{{ url_for('admin.users') }}" class="filter-bar">
+        <div class="form-group grow-2">
+            <label class="form-label" for="q">Search Users</label>
+            <input id="q" name="q" type="search" class="form-control" placeholder="Username, email, or name..." value="{{ filters.q }}">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="role">Role</label>
+            <select id="role" name="role" class="form-control" data-auto-submit>
+                <option value="">All Roles</option>
+                <option value="user" {{ 'selected' if filters.role == 'user' }}>User</option>
+                <option value="admin" {{ 'selected' if filters.role == 'admin' }}>Admin</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="status">Status</label>
+            <select id="status" name="status" class="form-control" data-auto-submit>
+                <option value="">All Status</option>
+                <option value="active" {{ 'selected' if filters.status == 'active' }}>Active</option>
+                <option value="inactive" {{ 'selected' if filters.status == 'inactive' }}>Inactive</option>
+            </select>
+        </div>
+        <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-sm" style="height:40px;">Filter</button>
+            <a href="{{ url_for('admin.users') }}" class="btn btn-secondary btn-sm" style="height:40px;">Reset</a>
+        </div>
+    </form>
+
+    {% if users %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th class="text-right">Trades</th>
+                    <th>Joined</th>
+                    <th class="text-right">Admin Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                <tr>
+                    <td>
+                        <div class="ticker-cell">
+                            <span class="ticker-symbol">{{ u.full_name }} {% if u.id == current_user.id %}<span class="badge badge-neutral" style="font-size:0.64rem;">You</span>{% endif %}</span>
+                            <span class="ticker-company">@{{ u.username }} · {{ u.email }}</span>
+                        </div>
+                    </td>
+                    <td><span class="badge {{ 'badge-admin' if u.role == 'admin' else 'badge-neutral' }}">{{ u.role|upper }}</span></td>
+                    <td><span class="badge {{ 'badge-active' if u.is_active else 'badge-inactive' }}">{{ 'Active' if u.is_active else 'Inactive' }}</span></td>
+                    <td class="text-right price-cell">{{ u.transaction_count }}</td>
+                    <td class="text-secondary" style="white-space:nowrap;">{{ u.created_at | date_short }}</td>
+                    <td class="text-right">
+                        {% if u.id == current_user.id %}
+                        <span class="text-muted" style="font-size:0.78rem;">Self-protected</span>
+                        {% else %}
+                        <div class="actions-row">
+                            <form method="post" action="{{ url_for('admin.update_role', user_id=u.id) }}" class="inline-form"
+                                  data-confirm-title="{{ 'Demote' if u.role == 'admin' else 'Promote' }} User Role"
+                                  data-confirm="Change '@{{ u.username }}' role to {{ 'USER' if u.role == 'admin' else 'ADMIN' }}?"
+                                  data-confirm-button="{{ 'Demote' if u.role == 'admin' else 'Promote' }}"
+                                  data-confirm-style="primary">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="role" value="{{ 'user' if u.role == 'admin' else 'admin' }}">
+                                <button type="submit" class="btn btn-secondary btn-sm">
+                                    {{ 'Demote' if u.role == 'admin' else 'Promote' }}
+                                </button>
+                            </form>
+                            <form method="post" action="{{ url_for('admin.toggle_status', user_id=u.id) }}" class="inline-form"
+                                  data-confirm-title="{{ 'Deactivate' if u.is_active else 'Activate' }} Account"
+                                  data-confirm="{{ 'Deactivate' if u.is_active else 'Activate' }} user '@{{ u.username }}'?">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn {{ 'btn-danger' if u.is_active else 'btn-success' }} btn-sm">
+                                    {{ 'Deactivate' if u.is_active else 'Activate' }}
+                                </button>
+                            </form>
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        <span>Page {{ page }} of {{ total_pages }} ({{ total }} users)</span>
+        <div class="pagination-controls">
+            {% if page > 1 %}
+            <a href="{{ url_for('admin.users', q=filters.q, role=filters.role, status=filters.status, page=page-1) }}" class="btn btn-secondary btn-sm">Previous</a>
+            {% endif %}
+            {% if page < total_pages %}
+            <a href="{{ url_for('admin.users', q=filters.q, role=filters.role, status=filters.status, page=page+1) }}" class="btn btn-secondary btn-sm">Next</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+        <h3>No Users Found</h3>
+        <p>Try broadening your search filters.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/filters.js') }}"></script>
+{% endblock %}

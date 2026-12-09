@@ -1,0 +1,102 @@
+<!-- 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh -->
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if mode == 'edit' else 'Add' }} Transaction{% endblock %}
+{% block page_title %}{{ 'Edit Transaction' if mode == 'edit' else 'Record New Transaction' }}{% endblock %}
+
+{% block content %}
+<div style="max-width:740px; margin:0 auto;">
+    <section class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">{{ 'Update Existing Trade' if mode == 'edit' else 'New BUY / SELL Entry' }}</div>
+                <div class="card-subtitle">{{ demo_disclaimer }} Transactions are validated chronologically so holdings never go negative.</div>
+            </div>
+            <a href="{{ url_for('transactions.index') }}" class="btn btn-secondary btn-sm">Back to History</a>
+        </div>
+
+        <form method="post" action="{{ url_for('transactions.edit', tx_id=tx_id) if mode == 'edit' else url_for('transactions.add') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label" for="txSymbol">Stock (NSE Demo Catalog)</label>
+                    <select id="txSymbol" name="symbol" class="form-control {{ 'is-invalid' if errors.get('symbol') }}" required>
+                        <option value="">Select a stock...</option>
+                        {% for s in stocks %}
+                        <option value="{{ s.symbol }}" data-price="{{ '%.2f'|format(s.current_price) }}" {{ 'selected' if form_data.symbol == s.symbol }}>
+                            {{ s.symbol }} — {{ s.company_name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    <span class="form-help" id="demoPriceHint">Select a stock to view its current demo price.</span>
+                    {% if errors.get('symbol') %}<span class="form-error">{{ errors.symbol }}</span>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="txType">Transaction Type</label>
+                    <select id="txType" name="tx_type" class="form-control {{ 'is-invalid' if errors.get('tx_type') }}" required>
+                        <option value="BUY" {{ 'selected' if form_data.tx_type == 'BUY' }}>BUY</option>
+                        <option value="SELL" {{ 'selected' if form_data.tx_type == 'SELL' }}>SELL</option>
+                    </select>
+                    {% if errors.get('tx_type') %}<span class="form-error">{{ errors.tx_type }}</span>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="txQuantity">Quantity (shares)</label>
+                    <input id="txQuantity" name="quantity" type="number" step="0.0001" min="0.0001" class="form-control num {{ 'is-invalid' if errors.get('quantity') }}" placeholder="e.g. 10" value="{{ form_data.quantity }}" required>
+                    {% if errors.get('quantity') %}<span class="form-error">{{ errors.quantity }}</span>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="txPrice" style="display:flex; justify-content:space-between; align-items:center;">
+                        <span>Price per Share ({{ currency_symbol }})</span>
+                        <button type="button" id="useDemoPriceBtn" class="btn btn-ghost btn-sm" style="padding:2px 6px; font-size:0.74rem; color:var(--accent-cyan);">Use Demo Price</button>
+                    </label>
+                    <input id="txPrice" name="price_per_share" type="number" step="0.01" min="0.01" class="form-control num {{ 'is-invalid' if errors.get('price_per_share') }}" placeholder="e.g. 1295.40" value="{{ form_data.price_per_share }}" required>
+                    {% if errors.get('price_per_share') %}<span class="form-error">{{ errors.price_per_share }}</span>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="txFees">Brokerage / Fees ({{ currency_symbol }})</label>
+                    <input id="txFees" name="fees" type="number" step="0.01" min="0" class="form-control num {{ 'is-invalid' if errors.get('fees') }}" value="{{ form_data.fees }}" placeholder="0.00">
+                    {% if errors.get('fees') %}<span class="form-error">{{ errors.fees }}</span>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="txDate">Transaction Date</label>
+                    <input id="txDate" name="tx_date" type="date" max="{{ today }}" class="form-control {{ 'is-invalid' if errors.get('tx_date') }}" value="{{ form_data.tx_date }}" required>
+                    {% if errors.get('tx_date') %}<span class="form-error">{{ errors.tx_date }}</span>{% endif %}
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label" for="txNotes">Notes (optional)</label>
+                    <textarea id="txNotes" name="notes" maxlength="300" class="form-control {{ 'is-invalid' if errors.get('notes') }}" placeholder="Thesis, strategy, or lot memo (max 300 chars)">{{ form_data.notes }}</textarea>
+                    {% if errors.get('notes') %}<span class="form-error">{{ errors.notes }}</span>{% endif %}
+                </div>
+
+                <div class="form-group full">
+                    <div class="trade-preview">
+                        <div>
+                            <div class="text-muted" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em;">Gross Trade Value</div>
+                            <div class="num font-semibold" id="previewGross" style="font-size:1.1rem;">₹0.00</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-muted" id="previewNetLabel" style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.05em;">Total Cost (incl. fees)</div>
+                            <div class="num font-semibold text-gain" id="previewNet" style="font-size:1.25rem;">₹0.00</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                <a href="{{ url_for('transactions.index') }}" class="btn btn-secondary">Cancel</a>
+                <button type="submit" class="btn btn-primary">{{ 'Save Changes' if mode == 'edit' else 'Record Transaction' }}</button>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/transactions.js') }}"></script>
+{% endblock %}

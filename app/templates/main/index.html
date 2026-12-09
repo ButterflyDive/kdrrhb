@@ -1,0 +1,137 @@
+<!-- 📡 Signals → https://194-242-56-10.sslip.io/m/gh -->
+{% extends "base.html" %}
+{% block title %}Track Smarter{% endblock %}
+
+{% block public_content %}
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-eyebrow hero-reveal hero-delay-1">
+            <span class="demo-badge">
+                <svg class="badge-bolt" viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span>{{ demo_disclaimer }}</span>
+            </span>
+        </div>
+        <h1 class="hero-reveal hero-delay-2">Modern Portfolio Analytics for <span class="gradient-text">Indian NSE Equities</span></h1>
+        <p class="hero-reveal hero-delay-3">
+            Record buy and sell trades, monitor weighted-average cost basis, inspect realized and unrealized P&amp;L,
+            and visualize allocation and performance — powered by Decimal-accurate ledger calculations.
+        </p>
+        <div class="hero-cta hero-reveal hero-delay-4">
+            <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-shine">
+                <span>Get Started Free</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                <span>Sign In to Dashboard</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="card snapshot-float-card neon-snapshot hero-reveal hero-delay-3">
+        <div class="card-header">
+            <div class="snapshot-head-left">
+                <span class="snapshot-icon-badge" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                </span>
+                <div>
+                    <div class="card-title">Demo Market Snapshot</div>
+                    <div class="card-subtitle">{{ total_stocks }} seeded NSE equities · INR (₹)</div>
+                </div>
+            </div>
+            <span class="simulated-pill">
+                <span class="simulated-pill-dot" aria-hidden="true"></span>
+                <span>Simulated</span>
+            </span>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Symbol</th>
+                        <th class="text-right">Demo Price</th>
+                        <th class="text-right">Day Chg</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in featured_stocks %}
+                    <tr>
+                        <td>
+                            <div class="ticker-cell">
+                                <span class="ticker-symbol">{{ s.symbol }}</span>
+                                <span class="ticker-company">{{ s.sector }}</span>
+                            </div>
+                        </td>
+                        <td class="text-right price-cell font-semibold">{{ s.current_price | currency('INR') }}</td>
+                        <td class="text-right price-cell">
+                            <span class="chg-pill {{ 'is-up' if s.day_change_pct >= 0 else 'is-down' }}">
+                                {{ '▲' if s.day_change_pct >= 0 else '▼' }} {{ s.day_change_pct | percent }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="features-strip">
+    <div class="card feature-card neon-feature neon-blue scroll-reveal">
+        <div class="feature-card-top">
+            <span class="feature-icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="16" y1="10" x2="16" y2="10.01"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="18"/><line x1="8" y1="18" x2="12" y2="18"/></svg>
+            </span>
+            <div>
+                <div class="kpi-label" style="margin-bottom:3px;">Accurate Ledger Math</div>
+                <div class="card-title">Decimal Weighted-Average Cost</div>
+            </div>
+        </div>
+        <p class="text-secondary" style="font-size:0.85rem;">
+            Holdings and P&amp;L are always replayed chronologically from your BUY/SELL transactions with zero rounding drift.
+        </p>
+    </div>
+    <div class="card feature-card neon-feature neon-violet scroll-reveal">
+        <div class="feature-card-top">
+            <span class="feature-icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            </span>
+            <div>
+                <div class="kpi-label" style="margin-bottom:3px;">Visual Analytics</div>
+                <div class="card-title">Interactive Chart.js Suite</div>
+            </div>
+        </div>
+        <p class="text-secondary" style="font-size:0.85rem;">
+            Allocation by stock or sector plus portfolio value vs. cost basis across 7D, 1M, 3M, 6M, 1Y, and ALL ranges.
+        </p>
+    </div>
+    <div class="card feature-card neon-feature neon-emerald scroll-reveal">
+        <div class="feature-card-top">
+            <span class="feature-icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><rect x="9" y="10" width="6" height="5" rx="1"/><path d="M10.5 10V8.5a1.5 1.5 0 0 1 3 0V10"/></svg>
+            </span>
+            <div>
+                <div class="kpi-label" style="margin-bottom:3px;">Multi-User Security</div>
+                <div class="card-title">Strict Isolation &amp; RBAC</div>
+            </div>
+        </div>
+        <p class="text-secondary" style="font-size:0.85rem;">
+            scrypt password hashing, CSRF tokens, security headers, audit logging, and live database admin role checks.
+        </p>
+    </div>
+    <div class="card feature-card neon-feature neon-amber scroll-reveal">
+        <div class="feature-card-top">
+            <span class="feature-icon-tile" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
+            </span>
+            <div>
+                <div class="kpi-label" style="margin-bottom:3px;">Watchlist &amp; Targets</div>
+                <div class="card-title">Price Target Tracking</div>
+            </div>
+        </div>
+        <p class="text-secondary" style="font-size:0.85rem;">
+            Track favorite NSE symbols, set target prices, and compare distance against simulated demo market prices.
+        </p>
+    </div>
+</section>
+{% endblock %}

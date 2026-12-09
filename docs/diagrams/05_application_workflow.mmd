@@ -1,0 +1,29 @@
+flowchart TD
+    Start(["User Opens AurumLedger (/)"]) --> Landing["Dark-Neon Landing Page\n(Demo Market Snapshot + Disclaimer)"]
+    Landing --> AuthChoice{"Has Account?"}
+    AuthChoice -- "No" --> Register["Register (/auth/register)\nValidate inputs + scrypt hash"]
+    AuthChoice -- "Yes" --> Login["Sign In (/auth/login)\nVerify scrypt + is_active"]
+    Register --> SessionInit["Create Hardened Session\n(HttpOnly, SameSite=Lax, CSRF)"]
+    Login --> SessionInit
+
+    SessionInit --> RoleCheck{"Role == 'admin'?"}
+    RoleCheck -- "Yes" --> AdminDash["Admin Overview (/admin/)\nUsers · Health · Audit · Refresh"]
+    RoleCheck -- "No" --> Dashboard["Portfolio Dashboard (/dashboard/)"]
+    AdminDash --> Dashboard
+
+    Dashboard --> LivePoll["Live Market Polling (4s)\nGET /api/market/live-snapshot\n(Bounded random walk + in-place Chart.js update)"]
+    Dashboard --> Nav{"Select Module"}
+
+    Nav --> Tx["Transactions (/transactions/)\nAdd / Edit / Delete / Detail / CSV\n(Chronological Decimal guard)"]
+    Nav --> Explore["Stock Explorer (/stocks/)\nSearch · Sector · Sort · Ctrl+K\nStock Detail + 1Y History Chart"]
+    Nav --> WL["Watchlist (/watchlist/)\nTargets · Filters · Sort · Alerts"]
+    Nav --> Notif["Notifications (/notifications/)\nBell Dropdown · Mark Read · History"]
+    Nav --> Prof["Profile (/profile/)\nName · Bio · Currency · Password · Activity"]
+
+    Tx --> Recalc["Ledger Replayed Dynamically\n& Notification Triggered"]
+    Recalc --> Dashboard
+    WL --> AlertCheck["Target Reached?\nCreate DB Notification"]
+    AlertCheck --> Notif
+    Prof --> Dashboard
+    Nav --> Logout["POST /auth/logout\n(Confirm Modal + session.clear())"]
+    Logout --> Login

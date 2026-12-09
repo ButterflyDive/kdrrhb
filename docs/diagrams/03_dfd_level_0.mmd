@@ -1,0 +1,15 @@
+flowchart LR
+    User(("Investor / User"))
+    Admin(("Administrator"))
+    CLI(("Flask CLI Operator"))
+
+    System[["0.0\nAurumLedger\nStock Portfolio Tracker\n(Demo NSE Simulation)"]]
+
+    User -- "Registration, login, BUY/SELL trades,\nwatchlist targets, profile updates,\nsearch/filter/sort queries" --> System
+    System -- "Dashboard KPIs, holdings, P&L,\nChart.js visualizations, ticker feed,\nnotifications, CSV export" --> User
+
+    Admin -- "User status/role changes,\naudit log filters, demo price refresh" --> System
+    System -- "Admin overview stats, system health,\nuser directory, audit logs" --> Admin
+
+    CLI -- "init-db, seed-db,\ncreate-admin, refresh-demo-prices" --> System
+    System -- "Schema/seed confirmation,\nadmin account status" --> CLI

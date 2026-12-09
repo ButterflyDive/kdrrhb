@@ -1,0 +1,94 @@
+erDiagram
+    USERS {
+        INTEGER id PK "AUTOINCREMENT"
+        TEXT username UK "NOT NULL, len 3-30"
+        TEXT email UK "NOT NULL, len 5-254"
+        TEXT full_name "NOT NULL, len 2-100"
+        TEXT password_hash "NOT NULL (scrypt)"
+        TEXT role "CHECK IN ('user','admin')"
+        INTEGER is_active "CHECK IN (0,1)"
+        TEXT currency "CHECK IN ('INR','USD','EUR','GBP')"
+        TEXT bio "len <= 400"
+        TEXT last_login_at "nullable ISO-8601 UTC"
+        TEXT created_at "NOT NULL ISO-8601 UTC"
+        TEXT updated_at "NOT NULL ISO-8601 UTC"
+    }
+
+    STOCKS {
+        INTEGER id PK "AUTOINCREMENT"
+        TEXT symbol UK "NOT NULL (20 NSE demo)"
+        TEXT company_name "NOT NULL"
+        TEXT sector "NOT NULL"
+        TEXT exchange "DEFAULT 'NSE'"
+        REAL current_price "CHECK > 0"
+        REAL previous_close "CHECK > 0"
+        REAL day_high "CHECK > 0"
+        REAL day_low "CHECK > 0"
+        REAL week52_high "CHECK > 0"
+        REAL week52_low "CHECK > 0"
+        REAL market_cap_cr "CHECK >= 0"
+        TEXT description "DEFAULT ''"
+        INTEGER is_demo "DEFAULT 1, CHECK IN (0,1)"
+        TEXT price_updated_at "NOT NULL ISO-8601 UTC"
+    }
+
+    STOCK_PRICE_HISTORY {
+        INTEGER id PK "AUTOINCREMENT"
+        INTEGER stock_id FK "-> stocks(id) ON DELETE CASCADE"
+        TEXT price_date "YYYY-MM-DD (UNIQUE w/ stock_id)"
+        REAL close_price "CHECK > 0"
+    }
+
+    TRANSACTIONS {
+        INTEGER id PK "AUTOINCREMENT"
+        INTEGER user_id FK "-> users(id) ON DELETE CASCADE"
+        INTEGER stock_id FK "-> stocks(id) ON DELETE RESTRICT"
+        TEXT tx_type "CHECK IN ('BUY','SELL')"
+        REAL quantity "CHECK > 0"
+        REAL price_per_share "CHECK > 0"
+        REAL fees "DEFAULT 0, CHECK >= 0"
+        TEXT tx_date "YYYY-MM-DD"
+        TEXT notes "len <= 300"
+        TEXT created_at "NOT NULL ISO-8601 UTC"
+        TEXT updated_at "NOT NULL ISO-8601 UTC"
+    }
+
+    WATCHLIST {
+        INTEGER id PK "AUTOINCREMENT"
+        INTEGER user_id FK "-> users(id) ON DELETE CASCADE"
+        INTEGER stock_id FK "-> stocks(id) ON DELETE CASCADE"
+        REAL target_price "nullable, CHECK > 0"
+        TEXT notes "len <= 250"
+        TEXT created_at "NOT NULL ISO-8601 UTC"
+        TEXT updated_at "NOT NULL ISO-8601 UTC"
+    }
+
+    NOTIFICATIONS {
+        INTEGER id PK "AUTOINCREMENT"
+        INTEGER user_id FK "-> users(id) ON DELETE CASCADE"
+        TEXT category "CHECK trade/watchlist/security/profile/admin/system/info"
+        TEXT title "NOT NULL, len 2-120"
+        TEXT message "NOT NULL, len 2-400"
+        TEXT link_url "DEFAULT ''"
+        INTEGER is_read "CHECK IN (0,1)"
+        TEXT created_at "NOT NULL ISO-8601 UTC"
+    }
+
+    AUDIT_LOGS {
+        INTEGER id PK "AUTOINCREMENT"
+        INTEGER actor_user_id FK "nullable -> users(id) ON DELETE SET NULL"
+        TEXT action "NOT NULL, len 2-80"
+        TEXT target_type "nullable"
+        INTEGER target_id "nullable"
+        TEXT details "len <= 500"
+        TEXT ip_address "DEFAULT ''"
+        TEXT created_at "NOT NULL ISO-8601 UTC"
+    }
+
+    USERS ||--o{ TRANSACTIONS : "places (CASCADE)"
+    STOCKS ||--o{ TRANSACTIONS : "referenced in (RESTRICT)"
+    STOCKS ||--o{ STOCK_PRICE_HISTORY : "tracks 1Y closes (CASCADE)"
+    USERS ||--o{ WATCHLIST : "monitors (CASCADE)"
+    STOCKS ||--o{ WATCHLIST : "watched in (CASCADE)"
+    USERS ||--o{ NOTIFICATIONS : "receives (CASCADE)"
+    USERS |o--o{ AUDIT_LOGS : "triggers (SET NULL)"

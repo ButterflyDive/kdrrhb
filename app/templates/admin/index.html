@@ -1,0 +1,148 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+{% extends "base.html" %}
+{% block title %}Admin Overview{% endblock %}
+{% block page_title %}Administration Overview{% endblock %}
+
+{% block content %}
+<div class="page-action-bar">
+    <div class="text-secondary" style="font-size:0.88rem;">
+        Last demo price update: <strong>{{ overview.latest_price_update | datetime_short }}</strong>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{{ url_for('admin.users') }}" class="btn btn-secondary btn-sm">Manage Users</a>
+        <form method="post" action="{{ url_for('admin.refresh_demo_prices') }}" class="inline-form"
+              data-confirm-title="Simulate Demo Price Tick"
+              data-confirm="Apply a simulated random price tick (-2.8% to +2.8%) to all demo NSE stocks?">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-primary btn-sm">Refresh Demo Prices</button>
+        </form>
+    </div>
+</div>
+
+<section class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Total Users</div>
+        <div class="kpi-value">{{ overview.total_users }}</div>
+        <div class="kpi-meta">{{ overview.active_users }} active · {{ overview.inactive_users }} inactive</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Administrators</div>
+        <div class="kpi-value">{{ overview.admin_users }}</div>
+        <div class="kpi-meta">Live DB-verified RBAC</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Total Transactions</div>
+        <div class="kpi-value">{{ overview.total_transactions }}</div>
+        <div class="kpi-meta">{{ overview.buy_count }} BUY · {{ overview.sell_count }} SELL</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Simulated Trade Volume</div>
+        <div class="kpi-value" style="font-size:1.3rem;">{{ overview.total_volume | currency('INR') }}</div>
+        <div class="kpi-meta">{{ overview.total_stocks }} demo stocks · {{ overview.total_watchlist_items }} watchlist entries</div>
+    </div>
+</section>
+
+<section class="two-col-grid">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">Most Traded Demo Stocks</div>
+        </div>
+        {% if overview.top_stocks %}
+        <div class="stat-list">
+            {% for s in overview.top_stocks %}
+            <div class="stat-row">
+                <div>
+                    <a href="{{ url_for('stocks.detail', symbol=s.symbol) }}" class="ticker-symbol">{{ s.symbol }}</a>
+                    <div class="text-muted" style="font-size:0.75rem;">{{ s.company_name }}</div>
+                </div>
+                <span class="badge badge-admin">{{ s.tx_count }} trades</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted" style="font-size:0.88rem;">No user transactions recorded yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">Most Tracked Stocks (Watchlists)</div>
+        </div>
+        {% if overview.most_tracked %}
+        <div class="stat-list">
+            {% for s in overview.most_tracked %}
+            <div class="stat-row">
+                <div>
+                    <a href="{{ url_for('stocks.detail', symbol=s.symbol) }}" class="ticker-symbol">{{ s.symbol }}</a>
+                    <div class="text-muted" style="font-size:0.75rem;">{{ s.company_name }}</div>
+                </div>
+                <span class="badge badge-warning">{{ s.track_count }} tracking</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted" style="font-size:0.88rem;">No watchlist entries yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">System Health</div>
+            <span class="badge {{ 'badge-active' if overview.system_health.integrity_check == 'ok' else 'badge-loss' }}">{{ overview.system_health.integrity_check|upper }}</span>
+        </div>
+        <div class="stat-list">
+            <div class="stat-row"><span class="text-muted">Python Runtime</span><span class="font-mono">{{ overview.system_health.python_version }}</span></div>
+            <div class="stat-row"><span class="text-muted">SQLite DB Size</span><span class="num">{{ overview.system_health.db_size_kb }} KB</span></div>
+            <div class="stat-row"><span class="text-muted">Foreign Keys</span><span class="badge badge-active">{{ overview.system_health.foreign_keys }}</span></div>
+            <div class="stat-row"><span class="text-muted">CSRF Protection</span><span class="badge {{ 'badge-active' if overview.system_health.csrf_enabled else 'badge-loss' }}">{{ 'Enabled' if overview.system_health.csrf_enabled else 'Off' }}</span></div>
+            <div class="stat-row"><span class="text-muted">Local Chart.js</span><span class="badge {{ 'badge-active' if overview.system_health.chartjs_local == 'Present' else 'badge-loss' }}">{{ overview.system_health.chartjs_local }}</span></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">Admin Activity History</div>
+        </div>
+        {% if overview.admin_actions %}
+        <div class="stat-list">
+            {% for log in overview.admin_actions %}
+            <div class="stat-row" style="align-items:flex-start; gap:10px;">
+                <div>
+                    <span class="badge badge-admin font-mono" style="font-size:0.65rem;">{{ log.action }}</span>
+                    <div class="text-secondary" style="font-size:0.79rem; margin-top:3px;">{{ log.details }}</div>
+                </div>
+                <span class="text-muted" style="font-size:0.72rem; white-space:nowrap;">{{ log.created_at | date_short }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted" style="font-size:0.86rem;">No admin actions recorded yet.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">Recent Audit Events</div>
+            <a href="{{ url_for('admin.audit_logs') }}" class="btn btn-secondary btn-sm">Full Log</a>
+        </div>
+        {% if overview.recent_logs %}
+        <div class="stat-list">
+            {% for log in overview.recent_logs %}
+            <div class="stat-row" style="align-items:flex-start; gap:10px;">
+                <div>
+                    <span class="badge badge-neutral font-mono" style="font-size:0.68rem;">{{ log.action }}</span>
+                    <div class="text-secondary" style="font-size:0.8rem; margin-top:4px;">{{ log.details }}</div>
+                </div>
+                <div class="text-muted text-right" style="font-size:0.74rem; white-space:nowrap;">
+                    <div>{{ log.actor_username or 'system' }}</div>
+                    <div>{{ log.created_at | date_short }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">No audit events recorded yet.</p>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% block title %}Stock Explorer{% endblock %}
+{% block page_title %}NSE Stock Explorer{% endblock %}
+
+{% block content %}
+<div class="page-action-bar">
+    <div class="text-secondary" style="font-size:0.88rem;">
+        Showing {{ stocks|length }} of {{ total }} simulated NSE equities · <strong class="text-warning">{{ demo_disclaimer }}</strong>
+    </div>
+    <a href="{{ url_for('watchlist.index') }}" class="btn btn-secondary btn-sm">My Watchlist</a>
+</div>
+
+<section class="card">
+    <form method="get" action="{{ url_for('stocks.index') }}" class="filter-bar">
+        <div class="form-group grow-2">
+            <label class="form-label" for="q">Search Symbol or Company</label>
+            <input id="q" name="q" type="search" class="form-control" placeholder="e.g. RELIANCE, TCS, HDFC..." value="{{ filters.q }}">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="sector">Sector</label>
+            <select id="sector" name="sector" class="form-control" data-auto-submit>
+                <option value="">All Sectors</option>
+                {% for sec in sectors %}
+                <option value="{{ sec }}" {{ 'selected' if filters.sector == sec }}>{{ sec }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="sort_by">Sort By</label>
+            <select id="sort_by" name="sort_by" class="form-control" data-auto-submit>
+                <option value="symbol" {{ 'selected' if sort_by == 'symbol' }}>Symbol</option>
+                <option value="company" {{ 'selected' if sort_by == 'company' }}>Company Name</option>
+                <option value="price" {{ 'selected' if sort_by == 'price' }}>Demo Price</option>
+                <option value="change" {{ 'selected' if sort_by == 'change' }}>Day Change</option>
+                <option value="market_cap" {{ 'selected' if sort_by == 'market_cap' }}>Market Cap</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="sort_dir">Order</label>
+            <select id="sort_dir" name="sort_dir" class="form-control" data-auto-submit>
+                <option value="asc" {{ 'selected' if sort_dir == 'asc' }}>Ascending</option>
+                <option value="desc" {{ 'selected' if sort_dir == 'desc' }}>Descending</option>
+            </select>
+        </div>
+        <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-sm" style="height:40px;">Search</button>
+            <a href="{{ url_for('stocks.index') }}" class="btn btn-secondary btn-sm" style="height:40px;">Reset</a>
+        </div>
+    </form>
+
+    {% if stocks %}
+    {% macro sort_link(label, key) %}
+        {% set next_dir = 'desc' if (sort_by == key and sort_dir == 'asc') else 'asc' %}
+        <a href="{{ url_for('stocks.index', q=filters.q, sector=filters.sector, sort_by=key, sort_dir=next_dir, page=1) }}">
+            {{ label }}{% if sort_by == key %} {{ '▲' if sort_dir == 'asc' else '▼' }}{% endif %}
+        </a>
+    {% endmacro %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>{{ sort_link('Symbol / Company', 'symbol') }}</th>
+                    <th>{{ sort_link('Sector', 'sector') }}</th>
+                    <th class="text-right">{{ sort_link('Demo Price', 'price') }}</th>
+                    <th class="text-right">{{ sort_link('Day Change', 'change') }}</th>
+                    <th class="text-right">{{ sort_link('Market Cap', 'market_cap') }}</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in stocks %}
+                <tr>
+                    <td>
+                        <div class="ticker-cell">
+                            <a href="{{ url_for('stocks.detail', symbol=s.symbol) }}" class="ticker-symbol">{{ s.symbol }} <span class="badge badge-neutral" style="font-size:0.65rem;">{{ s.exchange }}</span></a>
+                            <span class="ticker-company">{{ s.company_name }}</span>
+                        </div>
+                    </td>
+                    <td><span class="badge badge-neutral">{{ s.sector }}</span></td>
+                    <td class="text-right price-cell font-semibold">{{ s.current_price | currency('INR') }}</td>
+                    <td class="text-right price-cell {{ 'text-gain' if s.day_change_pct >= 0 else 'text-loss' }}">
+                        <div>{{ s.day_change | currency('INR', signed=True) }}</div>
+                        <small>{{ s.day_change_pct | percent }}</small>
+                    </td>
+                    <td class="text-right price-cell text-secondary">{{ s.market_cap_cr | market_cap }}</td>
+                    <td class="text-right">
+                        <div class="actions-row">
+                            <a href="{{ url_for('transactions.add', symbol=s.symbol) }}" class="btn btn-success btn-sm">Trade</a>
+                            {% if s.id in watched_ids %}
+                            <a href="{{ url_for('watchlist.index') }}" class="btn btn-secondary btn-sm">Watching</a>
+                            {% else %}
+                            <form method="post" action="{{ url_for('watchlist.add') }}" class="inline-form">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <input type="hidden" name="symbol" value="{{ s.symbol }}">
+                                <button type="submit" class="btn btn-secondary btn-sm">+ Watch</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        <span>Page {{ page }} of {{ total_pages }} ({{ total }} stocks)</span>
+        <div class="pagination-controls">
+            {% if page > 1 %}
+            <a href="{{ url_for('stocks.index', q=filters.q, sector=filters.sector, sort_by=sort_by, sort_dir=sort_dir, page=page-1) }}" class="btn btn-secondary btn-sm">Previous</a>
+            {% endif %}
+            {% if page < total_pages %}
+            <a href="{{ url_for('stocks.index', q=filters.q, sector=filters.sector, sort_by=sort_by, sort_dir=sort_dir, page=page+1) }}" class="btn btn-secondary btn-sm">Next</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+        <h3>No Matching Stocks</h3>
+        <p>No demo stocks matched your search or sector filter.</p>
+        <a href="{{ url_for('stocks.index') }}" class="btn btn-secondary btn-sm">Reset Filters</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/filters.js') }}"></script>
+{% endblock %}

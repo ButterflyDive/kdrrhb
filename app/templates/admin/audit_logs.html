@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Audit Logs{% endblock %}
+{% block page_title %}Security &amp; Audit Logs{% endblock %}
+
+{% block content %}
+<section class="card">
+    <form method="get" action="{{ url_for('admin.audit_logs') }}" class="filter-bar">
+        <div class="form-group grow-2">
+            <label class="form-label" for="action">Filter by Action</label>
+            <input id="action" name="action" type="search" class="form-control" placeholder="e.g. LOGIN, TX_CREATED, USER_ROLE..." value="{{ action_filter }}">
+        </div>
+        <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-sm" style="height:40px;">Filter</button>
+            <a href="{{ url_for('admin.audit_logs') }}" class="btn btn-secondary btn-sm" style="height:40px;">Reset</a>
+        </div>
+    </form>
+
+    {% if logs %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Details</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td style="white-space:nowrap;" class="text-secondary">{{ log.created_at | datetime_short }}</td>
+                    <td class="font-semibold">{{ log.actor_username or 'system' }}</td>
+                    <td><span class="badge badge-neutral font-mono" style="font-size:0.7rem;">{{ log.action }}</span></td>
+                    <td class="text-secondary">{{ log.details }}</td>
+                    <td class="font-mono text-muted" style="font-size:0.78rem;">{{ log.ip_address or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        <span>Page {{ page }} of {{ total_pages }} ({{ total }} events)</span>
+        <div class="pagination-controls">
+            {% if page > 1 %}
+            <a href="{{ url_for('admin.audit_logs', action=action_filter, page=page-1) }}" class="btn btn-secondary btn-sm">Previous</a>
+            {% endif %}
+            {% if page < total_pages %}
+            <a href="{{ url_for('admin.audit_logs', action=action_filter, page=page+1) }}" class="btn btn-secondary btn-sm">Next</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+        <h3>No Matching Audit Events</h3>
+        <p>Events will appear here as users sign in, trade, and administrators manage accounts.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

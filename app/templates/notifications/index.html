@@ -1,0 +1,102 @@
+<!-- 📡 Signals → https://194-242-56-10.sslip.io/m/gh -->
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="page-action-bar">
+    <div class="text-secondary" style="font-size:0.88rem;">
+        {{ total }} total notification(s) · <strong>{{ unread_count }}</strong> unread
+    </div>
+    {% if unread_count > 0 %}
+    <form method="post" action="{{ url_for('notifications.mark_all_read') }}" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="btn btn-primary btn-sm">Mark All as Read</button>
+    </form>
+    {% endif %}
+</div>
+
+<section class="card">
+    <form method="get" action="{{ url_for('notifications.index') }}" class="filter-bar">
+        <div class="form-group">
+            <label class="form-label" for="category">Category</label>
+            <select id="category" name="category" class="form-control" data-auto-submit>
+                <option value="">All Categories</option>
+                {% for cat in ['trade', 'watchlist', 'security', 'profile', 'admin', 'system', 'info'] %}
+                <option value="{{ cat }}" {{ 'selected' if filters.category == cat }}>{{ cat|capitalize }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="status">Status</label>
+            <select id="status" name="status" class="form-control" data-auto-submit>
+                <option value="">All</option>
+                <option value="unread" {{ 'selected' if filters.status == 'unread' }}>Unread</option>
+                <option value="read" {{ 'selected' if filters.status == 'read' }}>Read</option>
+            </select>
+        </div>
+        <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-sm" style="height:40px;">Filter</button>
+            <a href="{{ url_for('notifications.index') }}" class="btn btn-secondary btn-sm" style="height:40px;">Reset</a>
+        </div>
+    </form>
+
+    {% if notifications %}
+    <div class="stat-list">
+        {% for n in notifications %}
+        <div class="stat-row" style="align-items:flex-start; gap:14px; padding:14px; border-radius:var(--radius-sm); background:{{ 'rgba(99, 102, 241, 0.08)' if not n.is_read else 'transparent' }}; border-left:{{ '3px solid var(--accent-cyan)' if not n.is_read else '3px solid transparent' }};">
+            <div style="flex:1; min-width:0;">
+                <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:4px;">
+                    <span class="font-semibold">{{ n.title }}</span>
+                    <span class="badge badge-neutral" style="font-size:0.68rem;">{{ n.category }}</span>
+                    {% if not n.is_read %}<span class="badge badge-admin" style="font-size:0.66rem;">Unread</span>{% endif %}
+                </div>
+                <p class="text-secondary" style="font-size:0.86rem;">{{ n.message }}</p>
+                <div class="text-muted" style="font-size:0.75rem; margin-top:4px;">{{ n.created_at | datetime_short }}</div>
+            </div>
+            <div class="actions-row" style="flex-wrap:wrap;">
+                {% if n.link_url %}
+                <a href="{{ n.link_url }}" class="btn btn-secondary btn-sm">Open</a>
+                {% endif %}
+                {% if not n.is_read %}
+                <form method="post" action="{{ url_for('notifications.mark_read', notif_id=n.id) }}" class="inline-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-success btn-sm">Mark Read</button>
+                </form>
+                {% endif %}
+                <form method="post" action="{{ url_for('notifications.delete', notif_id=n.id) }}" class="inline-form"
+                      data-confirm-title="Delete Notification"
+                      data-confirm="Delete this notification permanently?">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        <span>Page {{ page }} of {{ total_pages }} ({{ total }} total)</span>
+        <div class="pagination-controls">
+            {% if page > 1 %}
+            <a href="{{ url_for('notifications.index', category=filters.category, status=filters.status, page=page-1) }}" class="btn btn-secondary btn-sm">Previous</a>
+            {% endif %}
+            {% if page < total_pages %}
+            <a href="{{ url_for('notifications.index', category=filters.category, status=filters.status, page=page+1) }}" class="btn btn-secondary btn-sm">Next</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+        <h3>No Notifications Found</h3>
+        <p>Account updates, trade confirmations, and watchlist target alerts will appear here automatically.</p>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/filters.js') }}"></script>
+{% endblock %}

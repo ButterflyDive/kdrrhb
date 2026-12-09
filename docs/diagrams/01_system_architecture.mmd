@@ -1,0 +1,81 @@
+flowchart TB
+    subgraph Client["Client Tier (Browser)"]
+        UI["HTML5 / Jinja2 Templates\n(Dark-Neon Public & Dark Fintech Dashboard)"]
+        CSS["Modular CSS3\nvariables · base · components · effects · live_market · neon_theme"]
+        JS["Vanilla ES6+ JavaScript\napp.js · charts.js · filters.js · transactions.js · live_market.js"]
+        ChartJS["Chart.js 4.4.8\n(Pinned Local Vendor File)"]
+    end
+
+    subgraph Security["HTTP & Security Middleware (Flask Factory)"]
+        Headers["Security Headers & Strict CSP\n(script-src 'self', X-Frame-Options: DENY)"]
+        CSRF["Flask-WTF CSRFProtect\n(Forms + X-CSRFToken Header)"]
+        AuthGuard["@login_required / @admin_required\n(Live DB Role & is_active Verification)"]
+    end
+
+    subgraph Blueprints["Presentation / Routing Tier (10 Flask Blueprints)"]
+        BP_Pub["main · auth"]
+        BP_User["dashboard · transactions · stocks · watchlist · notifications · profile"]
+        BP_Admin["admin"]
+        BP_API["api (/api/* JSON Endpoints)"]
+    end
+
+    subgraph Services["Business Logic / Service Tier"]
+        S_Auth["auth_service\n(scrypt hashing, profile, password)"]
+        S_Port["portfolio_service\n(Decimal weighted-avg replay, KPIs, series)"]
+        S_Tx["transaction_service\n(Chronological guards, CSV export)"]
+        S_Mkt["market_service\n(Search, filter, history)"]
+        S_Live["live_market_engine\n(Mutex-guarded bounded random walk)"]
+        S_WL["watchlist_service\n(Targets, alerts, summaries)"]
+        S_Notif["notification_service\n(Event triggers & target scanner)"]
+        S_Admin["admin_service\n(RBAC guards, health check, demo refresh)"]
+    end
+
+    subgraph Repos["Data Access / Repository Tier (100% Parameterized SQL)"]
+        R_All["user_repo · stock_repo · transaction_repo\nwatchlist_repo · notification_repo · audit_repo"]
+    end
+
+    subgraph DB["Persistence Tier"]
+        SQLite[("SQLite 3\ninstance/portfolio.db\nPRAGMA foreign_keys = ON · WAL Mode")]
+    end
+
+    UI --> CSS
+    UI --> JS
+    JS --> ChartJS
+    JS -- "Fetch Polling (4s)\n/api/market/live-snapshot" --> Headers
+    UI -- "HTTPS / HTTP Form Posts" --> Headers
+    Headers --> CSRF --> AuthGuard
+    AuthGuard --> BP_Pub
+    AuthGuard --> BP_User
+    AuthGuard --> BP_Admin
+    AuthGuard --> BP_API
+
+    BP_Pub --> S_Auth
+    BP_User --> S_Port
+    BP_User --> S_Tx
+    BP_User --> S_Mkt
+    BP_User --> S_WL
+    BP_User --> S_Notif
+    BP_Admin --> S_Admin
+    BP_API --> S_Live
+    BP_API --> S_Port
+    BP_API --> S_Mkt
+    BP_API --> S_WL
+    BP_API --> S_Notif
+
+    S_Tx --> S_Port
+    S_Tx --> S_Notif
+    S_WL --> S_Notif
+    S_Auth --> S_Notif
+    S_Live --> S_Notif
+    S_Admin --> S_Notif
+
+    S_Auth --> R_All
+    S_Port --> R_All
+    S_Tx --> R_All
+    S_Mkt --> R_All
+    S_Live --> R_All
+    S_WL --> R_All
+    S_Notif --> R_All
+    S_Admin --> R_All
+
+    R_All --> SQLite

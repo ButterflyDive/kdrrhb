@@ -1,0 +1,382 @@
+<!-- 📡 Signals → https://194-242-56-10.sslip.io/m/gh -->
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Portfolio Dashboard{% endblock %}
+
+{% block content %}
+<!-- Simulated Live Market Disclaimer Strip -->
+<div class="live-market-strip" role="status" aria-live="polite">
+    <div class="live-strip-left">
+        <span class="ticker-status-pill">
+            <span class="live-pulse-dot" aria-hidden="true"></span>
+            <span>LIVE DEMO</span>
+        </span>
+        <span class="live-strip-disclaimer">{{ live_market_disclaimer }}</span>
+    </div>
+    <div class="live-strip-right">
+        <span id="liveLastUpdated" class="font-mono">Updated {{ latest_price_update | datetime_short }}</span>
+        <span class="badge badge-neutral">4s tick</span>
+    </div>
+</div>
+
+<!-- KPI Row -->
+<section class="kpi-grid" aria-label="Portfolio summary metrics">
+    <div class="kpi-card" id="kpiCardInvested">
+        <div class="kpi-label">Total Investment</div>
+        <div class="kpi-value" id="kpiTotalInvested" data-count-to="{{ '%.2f'|format(kpis.total_invested) }}" data-count-kind="currency">{{ kpis.total_invested | currency(active_currency) }}</div>
+        <div class="kpi-meta"><span data-count-to="{{ kpis.transaction_count }}" data-count-kind="int">{{ kpis.transaction_count }}</span> trades · Fees {{ kpis.total_fees | currency(active_currency) }}</div>
+    </div>
+
+    <div class="kpi-card" id="kpiCardCurrent">
+        <div class="kpi-label">Current Value (Demo)</div>
+        <div class="kpi-value" id="kpiCurrentValue" data-count-to="{{ '%.2f'|format(kpis.current_value) }}" data-count-kind="currency">{{ kpis.current_value | currency(active_currency) }}</div>
+        <div class="kpi-meta"><span data-count-to="{{ kpis.holdings_count }}" data-count-kind="int">{{ kpis.holdings_count }}</span> active {{ 'holding' if kpis.holdings_count == 1 else 'holdings' }}</div>
+    </div>
+
+    <div class="kpi-card {{ 'is-gain' if kpis.total_pnl >= 0 else 'is-loss' }}" id="kpiCardPnl">
+        <div class="kpi-label">Total Profit / Loss</div>
+        <div class="kpi-value {{ 'text-gain' if kpis.total_pnl >= 0 else 'text-loss' }}" id="kpiTotalPnl" data-count-to="{{ '%.2f'|format(kpis.total_pnl) }}" data-count-kind="currency" data-count-signed="true">
+            {{ kpis.total_pnl | currency(active_currency, signed=True) }}
+        </div>
+        <div class="kpi-meta">
+            Unrealized {{ kpis.unrealized_pnl | currency(active_currency, signed=True) }} · Realized {{ kpis.realized_pnl | currency(active_currency, signed=True) }}
+        </div>
+    </div>
+
+    <div class="kpi-card {{ 'is-gain' if kpis.day_change >= 0 else 'is-loss' }}" id="kpiCardDaily">
+        <div class="kpi-label">Daily Profit / Loss</div>
+        <div class="kpi-value {{ 'text-gain' if kpis.day_change >= 0 else 'text-loss' }}" id="kpiDailyPnl" data-count-to="{{ '%.2f'|format(kpis.day_change) }}" data-count-kind="currency" data-count-signed="true">
+            {{ kpis.day_change | currency(active_currency, signed=True) }}
+        </div>
+        <div class="kpi-meta {{ 'text-gain' if kpis.day_change_pct >= 0 else 'text-loss' }}" id="kpiDailyMeta">{{ kpis.day_change_pct | percent }} vs prev close</div>
+    </div>
+
+    <div class="kpi-card {{ 'is-gain' if kpis.return_pct >= 0 else 'is-loss' }}" id="kpiCardReturn">
+        <div class="kpi-label">Returns Percentage</div>
+        <div class="kpi-value {{ 'text-gain' if kpis.return_pct >= 0 else 'text-loss' }}" id="kpiReturnPct" data-count-to="{{ '%.2f'|format(kpis.return_pct) }}" data-count-kind="percent" data-count-signed="true">
+            {{ kpis.return_pct | percent }}
+        </div>
+        <div class="kpi-meta">Simulated NSE feed</div>
+    </div>
+</section>
+
+<!-- Best & Worst Performing Spotlights -->
+{% if best_performer or worst_performer %}
+<section class="spotlight-grid" aria-label="Performance spotlights">
+    {% if best_performer %}
+    <a href="{{ url_for('stocks.detail', symbol=best_performer.symbol) }}" class="spotlight-card best">
+        <div>
+            <div class="kpi-label" style="margin-bottom:4px;">Best Performer</div>
+            <div class="font-semibold" id="bestPerfSymbol" style="font-size:1.1rem;">{{ best_performer.symbol }}</div>
+            <div class="text-muted" style="font-size:0.78rem;">{{ best_performer.company_name }}</div>
+        </div>
+        <div class="text-right">
+            <div class="num font-semibold {{ 'text-gain' if best_performer.return_pct >= 0 else 'text-loss' }}" id="bestPerfPct" style="font-size:1.25rem;">{{ best_performer.return_pct | percent }}</div>
+            <div class="num text-secondary" id="bestPerfPnl" style="font-size:0.8rem;">{{ best_performer.unrealized_pnl | currency(active_currency, signed=True) }}</div>
+        </div>
+    </a>
+    {% endif %}
+    {% if worst_performer %}
+    <a href="{{ url_for('stocks.detail', symbol=worst_performer.symbol) }}" class="spotlight-card worst">
+        <div>
+            <div class="kpi-label" style="margin-bottom:4px;">Lowest Performer</div>
+            <div class="font-semibold" id="worstPerfSymbol" style="font-size:1.1rem;">{{ worst_performer.symbol }}</div>
+            <div class="text-muted" style="font-size:0.78rem;">{{ worst_performer.company_name }}</div>
+        </div>
+        <div class="text-right">
+            <div class="num font-semibold {{ 'text-gain' if worst_performer.return_pct >= 0 else 'text-loss' }}" id="worstPerfPct" style="font-size:1.25rem;">{{ worst_performer.return_pct | percent }}</div>
+            <div class="num text-secondary" id="worstPerfPnl" style="font-size:0.8rem;">{{ worst_performer.unrealized_pnl | currency(active_currency, signed=True) }}</div>
+        </div>
+    </a>
+    {% endif %}
+</section>
+{% endif %}
+
+<!-- Charts Row -->
+<section class="dashboard-charts-grid">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Portfolio Performance vs Cost Basis</div>
+                <div class="card-subtitle">{{ demo_disclaimer }}</div>
+            </div>
+            <div class="segmented" role="group" aria-label="Chart range">
+                {% for r in ['7D', '1M', '3M', '6M', '1Y', 'ALL'] %}
+                <button type="button" class="seg-btn {{ 'active' if r == '6M' }}" data-perf-range="{{ r }}">{{ r }}</button>
+                {% endfor %}
+            </div>
+        </div>
+        <div class="chart-container">
+            <div id="perfSkeleton" class="chart-skeleton hidden" aria-hidden="true"></div>
+            <canvas id="portfolioPerfChart" data-api-url="{{ url_for('api.portfolio_performance') }}" aria-label="Portfolio performance line chart"></canvas>
+            <div id="perfEmptyState" class="chart-empty hidden">
+                <div class="empty-state-icon">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <h3>No Performance Data Yet</h3>
+                <p>Add your first BUY transaction to visualize how your portfolio tracks against invested capital.</p>
+                <a href="{{ url_for('transactions.add') }}" class="btn btn-primary btn-sm">Record First Trade</a>
+            </div>
+            <div id="perfErrorState" class="chart-empty hidden">
+                <h3>Unable to Load Chart</h3>
+                <p>Please refresh the page or try selecting another time range.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Allocation</div>
+                <div class="card-subtitle">By market value (Demo)</div>
+            </div>
+            <div class="segmented" role="group" aria-label="Allocation mode">
+                <button type="button" class="seg-btn active" data-alloc-mode="stock">Stock</button>
+                <button type="button" class="seg-btn" data-alloc-mode="sector">Sector</button>
+            </div>
+        </div>
+        <div class="chart-container donut">
+            <canvas id="allocationChart" aria-label="Portfolio allocation chart"></canvas>
+            <div id="allocEmptyState" class="chart-empty hidden">
+                <h3>No Holdings to Allocate</h3>
+                <p>Buy NSE demo stocks to see your stock and sector diversification.</p>
+            </div>
+        </div>
+        <div id="allocationLegend" class="alloc-legend"></div>
+        <script type="application/json" id="allocationData">{{ {'by_stock': stock_allocation, 'by_sector': sector_allocation} | tojson }}</script>
+    </div>
+</section>
+
+<!-- Investment vs Current Value + Top Holdings -->
+<section class="split-grid-asym">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Investment vs Current Value</div>
+                <div class="card-subtitle">Per-holding comparison (Demo Data)</div>
+            </div>
+        </div>
+        <div class="chart-container">
+            <canvas id="investedVsValueChart" aria-label="Investment versus current value bar chart"></canvas>
+            <div id="comparisonEmptyState" class="chart-empty hidden">
+                <h3>No Comparison Data Yet</h3>
+                <p>Once you hold stocks, invested capital vs. demo value will appear here.</p>
+            </div>
+        </div>
+        <script type="application/json" id="comparisonData">{{ comparison_series | tojson }}</script>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Top Holdings</div>
+                <div class="card-subtitle">Largest weights by demo value</div>
+            </div>
+            <a href="{{ url_for('stocks.index') }}" class="btn btn-secondary btn-sm">Explore</a>
+        </div>
+        {% if top_holdings %}
+        <div class="stat-list">
+            {% for h in top_holdings %}
+            <div data-top-symbol="{{ h.symbol }}">
+                <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.86rem;">
+                    <a href="{{ url_for('stocks.detail', symbol=h.symbol) }}" class="ticker-symbol">{{ h.symbol }}</a>
+                    <span class="num font-semibold top-holding-val">{{ h.allocation_pct | percent(signed=False, decimals=1) }} · {{ h.current_value | currency(active_currency) }}</span>
+                </div>
+                <div class="weight-bar-track">
+                    <div class="weight-bar-fill" style="width: {{ [h.allocation_pct|float, 100]|min }}%;"></div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding:26px 16px;">
+            <p>Add holdings to see concentration weights.</p>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Holdings Table -->
+<section class="card" style="margin-bottom:22px;">
+    <div class="card-header">
+        <div>
+            <div class="card-title">Current Holdings ({{ holdings|length }})</div>
+            <div class="card-subtitle">Derived dynamically from chronological transaction replay</div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            {% if holdings %}
+            <input type="search" id="holdingsQuickSearch" class="form-control" placeholder="Filter holdings..." style="width:190px; padding:7px 11px;">
+            {% endif %}
+            <a href="{{ url_for('transactions.add') }}" class="btn btn-primary btn-sm">Add Transaction</a>
+        </div>
+    </div>
+
+    {% if holdings %}
+    <div class="table-wrap">
+        <table class="data-table" id="holdingsTable">
+            <thead>
+                <tr>
+                    <th>Stock</th>
+                    <th class="text-right">Shares</th>
+                    <th class="text-right">Avg Cost</th>
+                    <th class="text-right">Demo Price</th>
+                    <th class="text-right">Invested</th>
+                    <th class="text-right">Current Value</th>
+                    <th class="text-right">Unrealized P&amp;L</th>
+                    <th class="text-right">Weight</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in holdings %}
+                <tr data-holding-symbol="{{ h.symbol }}" data-last-price="{{ '%.2f'|format(h.current_price) }}">
+                    <td>
+                        <div class="ticker-cell">
+                            <a href="{{ url_for('stocks.detail', symbol=h.symbol) }}" class="ticker-symbol">{{ h.symbol }}</a>
+                            <span class="ticker-company">{{ h.company_name }}</span>
+                        </div>
+                    </td>
+                    <td class="text-right price-cell">{{ h.shares | qty }}</td>
+                    <td class="text-right price-cell">{{ h.avg_cost | currency(active_currency) }}</td>
+                    <td class="text-right price-cell">
+                        <div data-col="price">{{ h.current_price | currency(active_currency) }}</div>
+                        <small data-col="day_pct" class="{{ 'text-gain' if h.day_change_pct >= 0 else 'text-loss' }}">{{ '▲ ' if h.day_change_pct > 0 else ('▼ ' if h.day_change_pct < 0 else '') }}{{ h.day_change_pct | percent }}</small>
+                    </td>
+                    <td class="text-right price-cell">{{ h.invested | currency(active_currency) }}</td>
+                    <td class="text-right price-cell font-semibold" data-col="value">{{ h.current_value | currency(active_currency) }}</td>
+                    <td class="text-right price-cell {{ 'text-gain' if h.unrealized_pnl >= 0 else 'text-loss' }}">
+                        <div class="font-semibold" data-col="pnl">{{ h.unrealized_pnl | currency(active_currency, signed=True) }}</div>
+                        <small data-col="ret_pct">{{ h.return_pct | percent }}</small>
+                    </td>
+                    <td class="text-right price-cell" data-col="weight">{{ h.allocation_pct | percent(signed=False, decimals=1) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <h3>Your Portfolio Is Empty</h3>
+        <p>Explore 20 demo NSE stocks or record your first BUY transaction to unlock live analytics and charts.</p>
+        <div style="display:flex; gap:10px; margin-top:6px;">
+            <a href="{{ url_for('transactions.add') }}" class="btn btn-primary btn-sm">Add First Trade</a>
+            <a href="{{ url_for('stocks.index') }}" class="btn btn-secondary btn-sm">Browse NSE Stocks</a>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<!-- Bottom Row: Recent Transactions, Watchlist Preview & Recent Activity -->
+<section class="split-grid-asym">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Recent Transactions</div>
+                <div class="card-subtitle">Latest BUY &amp; SELL entries</div>
+            </div>
+            <a href="{{ url_for('transactions.index') }}" class="btn btn-secondary btn-sm">View All</a>
+        </div>
+        {% if recent_transactions %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Stock</th>
+                        <th>Type</th>
+                        <th class="text-right">Qty</th>
+                        <th class="text-right">Price</th>
+                        <th class="text-right">Detail</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in recent_transactions %}
+                    <tr>
+                        <td class="text-secondary" style="white-space:nowrap;">{{ tx.tx_date | date_short }}</td>
+                        <td><a href="{{ url_for('stocks.detail', symbol=tx.symbol) }}" class="ticker-symbol">{{ tx.symbol }}</a></td>
+                        <td><span class="badge {{ 'badge-buy' if tx.tx_type == 'BUY' else 'badge-sell' }}">{{ tx.tx_type }}</span></td>
+                        <td class="text-right price-cell">{{ tx.quantity | qty }}</td>
+                        <td class="text-right price-cell">{{ tx.price_per_share | currency(active_currency) }}</td>
+                        <td class="text-right"><a href="{{ url_for('transactions.detail', tx_id=tx.id) }}" class="btn btn-ghost btn-sm">View</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding:26px 16px;">
+            <p>No transactions recorded yet.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:18px;">
+        <div class="card">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">Watchlist Preview</div>
+                    <div class="card-subtitle">Target price tracker</div>
+                </div>
+                <a href="{{ url_for('watchlist.index') }}" class="btn btn-secondary btn-sm">Manage</a>
+            </div>
+            {% if watchlist_preview %}
+            <div class="stat-list">
+                {% for w in watchlist_preview %}
+                <div class="stat-row">
+                    <div>
+                        <a href="{{ url_for('stocks.detail', symbol=w.symbol) }}" class="ticker-symbol">{{ w.symbol }}</a>
+                        <div class="text-muted" style="font-size:0.75rem;">
+                            {% if w.target_price %}
+                            Target {{ w.target_price | currency(active_currency) }}
+                            {% if w.target_status == 'reached' %}· <span class="text-gain">Reached</span>{% endif %}
+                            {% else %}
+                            No target set
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <div class="price-cell font-semibold">{{ w.current_price | currency(active_currency) }}</div>
+                        <small class="{{ 'text-gain' if w.day_change_pct >= 0 else 'text-loss' }}">{{ w.day_change_pct | percent }}</small>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state" style="padding:20px 12px;">
+                <p>Track NSE symbols from the Stock Explorer.</p>
+                <a href="{{ url_for('stocks.index') }}" class="btn btn-secondary btn-sm">Explore Stocks</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">Recent Activity</div>
+                <a href="{{ url_for('profile.index') }}" class="btn btn-ghost btn-sm">History</a>
+            </div>
+            {% if recent_activities %}
+            <div class="stat-list">
+                {% for act in recent_activities %}
+                <div class="stat-row" style="align-items:flex-start; gap:10px;">
+                    <div style="min-width:0;">
+                        <span class="badge badge-neutral font-mono" style="font-size:0.65rem;">{{ act.action }}</span>
+                        <div class="text-secondary" style="font-size:0.79rem; margin-top:3px;">{{ act.details }}</div>
+                    </div>
+                    <span class="text-muted" style="font-size:0.72rem; white-space:nowrap;">{{ act.created_at | date_short }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted" style="font-size:0.84rem;">No recent activity recorded yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script src="{{ url_for('static', filename='js/filters.js') }}"></script>
+{% endblock %}

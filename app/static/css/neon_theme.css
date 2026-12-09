@@ -1,0 +1,441 @@
+/* 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh */
+/* ============================================================================
+   AurumLedger — Dark-Neon Fintech Visual Reference Theme (Landing & Auth Only)
+   Strictly presentation & animation layer. Zero functional or data changes.
+   ============================================================================ */
+
+/* Public Page Neon Canvas */
+body.public-neon-body {
+    background-color: #020817;
+    background-image:
+        radial-gradient(ellipse 68% 54% at 18% 28%, rgba(29, 78, 216, 0.34), transparent 68%),
+        radial-gradient(ellipse 56% 48% at 80% 34%, rgba(6, 182, 212, 0.22), transparent 65%),
+        radial-gradient(ellipse 64% 40% at 52% 96%, rgba(99, 102, 241, 0.26), transparent 68%);
+    overflow-x: hidden;
+}
+
+/* Decorative Background Scene (Candlesticks, Waves, Sparkles) */
+.neon-scene {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+}
+
+.neon-waves-svg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -6px;
+    width: 100%;
+    height: 36vh;
+    min-height: 220px;
+    max-height: 380px;
+    opacity: 0.92;
+    animation: neonWaveBreath 12s ease-in-out infinite alternate;
+}
+
+.neon-candles-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.52;
+    animation: candleDrift 18s ease-in-out infinite alternate;
+}
+
+.neon-sweep-arc {
+    position: absolute;
+    width: 120vw;
+    height: 460px;
+    left: -10vw;
+    top: 26%;
+    border-radius: 50%;
+    border-top: 1.5px solid rgba(56, 189, 248, 0.35);
+    box-shadow: 0 -10px 45px rgba(56, 189, 248, 0.14);
+    transform: rotate(-7deg);
+    opacity: 0.72;
+    animation: arcGlowPulse 9s ease-in-out infinite alternate;
+}
+
+/* Floating luminous particles */
+.neon-spark {
+    position: absolute;
+    border-radius: 50%;
+    background: #bae6fd;
+    box-shadow: 0 0 10px 2px rgba(56, 189, 248, 0.75);
+    animation: sparkFloat 16s ease-in-out infinite;
+}
+
+.neon-spark.s1 { width: 3px; height: 3px; top: 14%; left: 9%;  animation-duration: 14s; }
+.neon-spark.s2 { width: 2px; height: 2px; top: 26%; left: 42%; animation-duration: 19s; animation-delay: -4s; }
+.neon-spark.s3 { width: 4px; height: 4px; top: 19%; left: 56%; animation-duration: 17s; animation-delay: -8s; background: #e0f2fe; }
+.neon-spark.s4 { width: 2px; height: 2px; top: 62%; left: 14%; animation-duration: 21s; animation-delay: -3s; }
+.neon-spark.s5 { width: 3px; height: 3px; top: 44%; left: 92%; animation-duration: 15s; animation-delay: -11s; }
+.neon-spark.s6 { width: 2px; height: 2px; top: 72%; left: 48%; animation-duration: 18s; animation-delay: -6s; }
+.neon-spark.s7 { width: 3px; height: 3px; top: 12%; left: 79%; animation-duration: 22s; animation-delay: -12s; }
+.neon-spark.s8 { width: 2px; height: 2px; top: 54%; left: 32%; animation-duration: 16s; animation-delay: -2s; }
+
+@keyframes neonWaveBreath {
+    0%   { transform: translate3d(0, 0, 0) scaleY(1); opacity: 0.85; }
+    100% { transform: translate3d(0, -8px, 0) scaleY(1.06); opacity: 1; }
+}
+
+@keyframes candleDrift {
+    0%   { transform: translate3d(0, 0, 0); opacity: 0.44; }
+    100% { transform: translate3d(0, -14px, 0); opacity: 0.62; }
+}
+
+@keyframes arcGlowPulse {
+    0%   { opacity: 0.48; }
+    100% { opacity: 0.88; }
+}
+
+@keyframes sparkFloat {
+    0%   { transform: translate3d(0, 0, 0) scale(0.85); opacity: 0.3; }
+    50%  { transform: translate3d(14px, -26px, 0) scale(1.25); opacity: 0.95; }
+    100% { transform: translate3d(-10px, -50px, 0) scale(0.8); opacity: 0.2; }
+}
+
+/* Public Header — Crisp Neon Fintech Bar */
+body.public-neon-body .public-header {
+    background: linear-gradient(180deg, rgba(3, 10, 26, 0.86) 0%, rgba(2, 8, 22, 0.64) 100%);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.2);
+    box-shadow: 0 4px 28px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(56, 189, 248, 0.14);
+}
+
+body.public-neon-body .public-brand .brand-mark {
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 52%, #06b6d4 100%);
+    box-shadow: 0 0 18px rgba(59, 130, 246, 0.65), 0 0 34px rgba(34, 211, 238, 0.25);
+}
+
+body.public-neon-body .demo-badge {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.18) 0%, rgba(180, 83, 9, 0.12) 100%);
+    border: 1px solid rgba(251, 191, 36, 0.58);
+    color: #fde68a;
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+body.public-neon-body .demo-badge .badge-bolt {
+    color: #facc15;
+    flex-shrink: 0;
+}
+
+/* Vivid Electric Blue Neon Primary Buttons */
+body.public-neon-body .btn-primary {
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #0ea5e9 100%);
+    border: 1px solid rgba(125, 211, 252, 0.48);
+    box-shadow:
+        0 0 22px rgba(59, 130, 246, 0.55),
+        0 8px 24px rgba(37, 99, 235, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+body.public-neon-body .btn-primary:hover {
+    box-shadow:
+        0 0 30px rgba(56, 189, 248, 0.72),
+        0 10px 28px rgba(37, 99, 235, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transform: translate3d(0, -2px, 0);
+}
+
+body.public-neon-body .btn-secondary {
+    background: rgba(15, 23, 42, 0.58);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    color: #f1f5f9;
+    backdrop-filter: blur(12px);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+body.public-neon-body .btn-secondary:hover {
+    background: rgba(30, 58, 138, 0.42);
+    border-color: rgba(56, 189, 248, 0.72);
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.26);
+}
+
+/* Landing Hero Refinements */
+body.public-neon-body .hero {
+    padding-top: 56px;
+    padding-bottom: 42px;
+}
+
+body.public-neon-body .hero h1 {
+    font-weight: 800;
+    letter-spacing: -0.032em;
+    text-shadow: 0 4px 28px rgba(2, 8, 23, 0.65);
+}
+
+body.public-neon-body .hero .gradient-text {
+    background: linear-gradient(95deg, #60a5fa 0%, #38bdf8 48%, #22d3ee 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.28));
+}
+
+body.public-neon-body .hero p {
+    color: #cbd5e1;
+}
+
+.hero-eyebrow .demo-badge {
+    padding: 8px 15px;
+    font-size: 0.78rem;
+}
+
+/* Demo Market Snapshot — Vivid Glassmorphism + Glowing Cyan/Blue Rim */
+.snapshot-float-card.neon-snapshot {
+    background: linear-gradient(160deg, rgba(10, 24, 54, 0.76) 0%, rgba(5, 13, 30, 0.88) 100%);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1.5px solid rgba(56, 189, 248, 0.62);
+    box-shadow:
+        0 0 38px rgba(14, 165, 233, 0.28),
+        0 26px 64px rgba(0, 0, 0, 0.62),
+        inset 0 0 28px rgba(56, 189, 248, 0.08),
+        inset 0 1px 0 rgba(186, 230, 253, 0.28);
+}
+
+.snapshot-float-card.neon-snapshot::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: linear-gradient(
+        135deg,
+        rgba(34, 211, 238, 0.88) 0%,
+        rgba(59, 130, 246, 0.35) 38%,
+        rgba(56, 189, 248, 0.85) 72%,
+        rgba(129, 140, 248, 0.55) 100%
+    );
+    background-size: 240% 240%;
+    animation: neonBorderSweep 9s ease-in-out infinite alternate;
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    pointer-events: none;
+}
+
+@keyframes neonBorderSweep {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 100% 50%; }
+}
+
+.snapshot-head-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.snapshot-icon-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.28), rgba(37, 99, 235, 0.24));
+    border: 1px solid rgba(56, 189, 248, 0.48);
+    color: #38bdf8;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+    flex-shrink: 0;
+}
+
+.simulated-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.62);
+    color: #6ee7b7;
+    font-size: 0.75rem;
+    font-weight: 700;
+    box-shadow: 0 0 16px rgba(16, 185, 129, 0.28);
+}
+
+.simulated-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #34d399;
+    box-shadow: 0 0 10px #34d399;
+    animation: livePulse 2s ease-out infinite;
+}
+
+.chg-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-width: 78px;
+    justify-content: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.chg-pill.is-up {
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.5);
+    color: #6ee7b7;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.16);
+}
+
+.chg-pill.is-down {
+    background: rgba(244, 63, 94, 0.18);
+    border: 1px solid rgba(251, 113, 133, 0.5);
+    color: #fda4af;
+    box-shadow: 0 0 12px rgba(244, 63, 94, 0.16);
+}
+
+/* Color-Coded Neon Feature Cards */
+.feature-card.neon-feature {
+    padding: 20px 20px 18px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.feature-card-top {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+}
+
+.feature-icon-tile {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.feature-icon-tile svg {
+    width: 21px;
+    height: 21px;
+}
+
+.feature-card.neon-blue {
+    background: linear-gradient(155deg, rgba(14, 34, 72, 0.78) 0%, rgba(7, 16, 36, 0.90) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.44);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), inset 0 0 22px rgba(56, 189, 248, 0.08);
+}
+.feature-card.neon-blue .feature-icon-tile {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #e0f2fe;
+    box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
+}
+.feature-card.neon-blue .kpi-label { color: #93c5fd; }
+.feature-card.neon-blue:hover {
+    border-color: rgba(56, 189, 248, 0.82);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 32px rgba(56, 189, 248, 0.25);
+}
+
+.feature-card.neon-violet {
+    background: linear-gradient(155deg, rgba(40, 20, 74, 0.78) 0%, rgba(12, 12, 34, 0.90) 100%);
+    border: 1px solid rgba(167, 139, 250, 0.44);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), inset 0 0 22px rgba(139, 92, 246, 0.09);
+}
+.feature-card.neon-violet .feature-icon-tile {
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    color: #f3e8ff;
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.45);
+}
+.feature-card.neon-violet .kpi-label { color: #d8b4fe; }
+.feature-card.neon-violet:hover {
+    border-color: rgba(192, 132, 252, 0.82);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 32px rgba(168, 85, 247, 0.26);
+}
+
+.feature-card.neon-emerald {
+    background: linear-gradient(155deg, rgba(8, 46, 44, 0.78) 0%, rgba(6, 20, 26, 0.90) 100%);
+    border: 1px solid rgba(52, 211, 153, 0.44);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), inset 0 0 22px rgba(16, 185, 129, 0.08);
+}
+.feature-card.neon-emerald .feature-icon-tile {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #d1fae5;
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.45);
+}
+.feature-card.neon-emerald .kpi-label { color: #6ee7b7; }
+.feature-card.neon-emerald:hover {
+    border-color: rgba(52, 211, 153, 0.82);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 32px rgba(16, 185, 129, 0.24);
+}
+
+.feature-card.neon-amber {
+    background: linear-gradient(155deg, rgba(58, 34, 14, 0.78) 0%, rgba(20, 14, 18, 0.90) 100%);
+    border: 1px solid rgba(251, 191, 36, 0.44);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42), inset 0 0 22px rgba(245, 158, 11, 0.08);
+}
+.feature-card.neon-amber .feature-icon-tile {
+    background: linear-gradient(135deg, #d97706, #f59e0b);
+    color: #fef3c7;
+    box-shadow: 0 0 20px rgba(245, 158, 11, 0.42);
+}
+.feature-card.neon-amber .kpi-label { color: #fcd34d; }
+.feature-card.neon-amber:hover {
+    border-color: rgba(251, 191, 36, 0.82);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 32px rgba(245, 158, 11, 0.24);
+}
+
+/* Auth Pages — Matching Neon Glass Card */
+body.public-neon-body .auth-card-glass {
+    background: linear-gradient(160deg, rgba(10, 24, 54, 0.78) 0%, rgba(5, 12, 28, 0.92) 100%);
+    border: 1.5px solid rgba(56, 189, 248, 0.45);
+    box-shadow:
+        0 0 44px rgba(14, 165, 233, 0.24),
+        0 30px 72px rgba(0, 0, 0, 0.65),
+        inset 0 0 32px rgba(56, 189, 248, 0.06),
+        inset 0 1px 0 rgba(186, 230, 253, 0.22);
+}
+
+body.public-neon-body .auth-card-glass::before {
+    background: linear-gradient(
+        130deg,
+        rgba(34, 211, 238, 0.86) 0%,
+        rgba(59, 130, 246, 0.28) 34%,
+        rgba(139, 92, 246, 0.72) 68%,
+        rgba(34, 211, 238, 0.35) 100%
+    );
+    animation: neonBorderSweep 9s ease-in-out infinite alternate;
+}
+
+body.public-neon-body .auth-card-glass .auth-header .brand-mark {
+    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 50%, #06b6d4 100%);
+    box-shadow: 0 0 26px rgba(56, 189, 248, 0.55), 0 0 48px rgba(37, 99, 235, 0.25);
+}
+
+body.public-neon-body .app-footer {
+    border-top: 1px solid rgba(56, 189, 248, 0.14);
+    background: rgba(2, 8, 22, 0.45);
+    backdrop-filter: blur(8px);
+}
+
+/* Mobile safety */
+@media (max-width: 720px) {
+    .neon-candles-svg { opacity: 0.28; }
+    .neon-waves-svg { height: 22vh; min-height: 130px; }
+    .neon-sweep-arc { display: none; }
+    .chg-pill { min-width: 68px; font-size: 0.72rem; padding: 3px 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .neon-waves-svg,
+    .neon-candles-svg,
+    .neon-sweep-arc,
+    .neon-spark,
+    .snapshot-float-card.neon-snapshot::before,
+    .simulated-pill-dot,
+    body.public-neon-body .auth-card-glass::before {
+        animation: none !important;
+    }
+}

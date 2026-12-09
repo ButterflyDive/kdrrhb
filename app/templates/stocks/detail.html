@@ -1,0 +1,167 @@
+<!-- 📡 Signals → https://194-242-56-10.sslip.io/m/gh -->
+{% extends "base.html" %}
+{% block title %}{{ stock.symbol }} — Stock Detail{% endblock %}
+{% block page_title %}{{ stock.symbol }} · {{ stock.exchange }}{% endblock %}
+
+{% block content %}
+<div class="page-action-bar">
+    <div>
+        <h2 style="font-size:1.35rem; margin-bottom:2px;">{{ stock.company_name }}</h2>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <span class="badge badge-neutral">{{ stock.sector }}</span>
+            <span class="badge badge-warning">Simulated Demo Price</span>
+            <span id="periodChangeBadge" class="badge badge-neutral">6M: —</span>
+        </div>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="{{ url_for('transactions.add', symbol=stock.symbol, type='BUY') }}" class="btn btn-primary btn-sm">Buy {{ stock.symbol }}</a>
+        {% if holding_ledger and holding_ledger.shares > 0 %}
+        <a href="{{ url_for('transactions.add', symbol=stock.symbol, type='SELL') }}" class="btn btn-danger btn-sm">Sell</a>
+        {% endif %}
+        {% if watch_item %}
+        <form method="post" action="{{ url_for('watchlist.delete', item_id=watch_item.id) }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="btn btn-secondary btn-sm">Remove Watch</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('watchlist.add') }}" class="inline-form">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="symbol" value="{{ stock.symbol }}">
+            <button type="submit" class="btn btn-secondary btn-sm">+ Add to Watchlist</button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<section class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Demo Market Price</div>
+        <div class="kpi-value">{{ stock.current_price | currency('INR') }}</div>
+        <div class="kpi-meta {{ 'text-gain' if stock.day_change_pct >= 0 else 'text-loss' }}">
+            {{ stock.day_change | currency('INR', signed=True) }} ({{ stock.day_change_pct | percent }})
+        </div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Day Range</div>
+        <div class="kpi-value" style="font-size:1.15rem;">{{ stock.day_low | currency('INR') }} — {{ stock.day_high | currency('INR') }}</div>
+        <div class="kpi-meta">Prev Close {{ stock.previous_close | currency('INR') }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">52-Week Range (Demo)</div>
+        <div class="kpi-value" style="font-size:1.15rem;">{{ stock.week52_low | currency('INR') }} — {{ stock.week52_high | currency('INR') }}</div>
+        <div class="kpi-meta">Market Cap {{ stock.market_cap_cr | market_cap }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Your Position</div>
+        {% if holding_ledger and holding_ledger.shares > 0 %}
+        <div class="kpi-value">{{ holding_ledger.shares | qty }} shares</div>
+        <div class="kpi-meta">Avg Cost {{ holding_ledger.avg_cost | currency(active_currency) }}</div>
+        {% else %}
+        <div class="kpi-value text-muted">0 shares</div>
+        <div class="kpi-meta">No active holding</div>
+        {% endif %}
+    </div>
+</section>
+
+{% if watch_item %}
+<section class="card" style="margin-bottom:22px; border-color: rgba(99, 102, 241, 0.35);">
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px;">
+        <div>
+            <div class="kpi-label" style="margin-bottom:4px;">Watchlist Target Comparison</div>
+            {% if watch_item.target_price %}
+                <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+                    <span class="num font-semibold" style="font-size:1.1rem;">Target: {{ watch_item.target_price | currency('INR') }}</span>
+                    {% if watch_item.target_status == 'reached' %}
+                        <span class="badge badge-gain">Target Reached</span>
+                    {% else %}
+                        <span class="badge badge-neutral">{{ watch_item.target_diff | currency('INR', signed=True) }} ({{ watch_item.target_diff_pct | percent }}) away</span>
+                    {% endif %}
+                </div>
+            {% else %}
+                <div class="text-secondary" style="font-size:0.88rem;">Watched with no target price set yet.</div>
+            {% endif %}
+        </div>
+        <form method="post" action="{{ url_for('watchlist.update', item_id=watch_item.id) }}" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input name="target_price" type="number" step="0.01" min="0.01" class="form-control num" style="width:130px; padding:7px 10px;" placeholder="Target (₹)" value="{{ '%.2f'|format(watch_item.target_price) if watch_item.target_price else '' }}">
+            <input name="notes" type="text" maxlength="250" class="form-control" style="width:180px; padding:7px 10px;" placeholder="Note" value="{{ watch_item.notes }}">
+            <button type="submit" class="btn btn-primary btn-sm">Update Target</button>
+        </form>
+    </div>
+</section>
+{% endif %}
+
+<section class="card" style="margin-bottom:22px;">
+    <div class="card-header">
+        <div>
+            <div class="card-title">Historical Price Chart (Simulated)</div>
+            <div class="card-subtitle">{{ demo_disclaimer }} Updated {{ stock.price_updated_at | datetime_short }}</div>
+        </div>
+        <div class="segmented" role="group" aria-label="Historical range">
+            {% for r in ['7D', '1M', '3M', '6M', '1Y', 'ALL'] %}
+            <button type="button" class="seg-btn {{ 'active' if r == '6M' }}" data-stock-range="{{ r }}">{{ r }}</button>
+            {% endfor %}
+        </div>
+    </div>
+    <div class="chart-container tall">
+        <canvas id="stockHistoryChart" data-api-url="{{ url_for('api.stock_history', symbol=stock.symbol) }}" aria-label="{{ stock.symbol }} historical price chart"></canvas>
+        <div id="stockChartError" class="chart-empty hidden">
+            <h3>Unable to Load Price History</h3>
+            <p>Please try again in a moment.</p>
+        </div>
+    </div>
+</section>
+
+<section class="two-col-grid">
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">About {{ stock.symbol }}</div>
+        </div>
+        <p class="text-secondary" style="font-size:0.9rem;">{{ stock.description }}</p>
+        <div class="stat-list" style="margin-top:16px;">
+            <div class="stat-row"><span class="text-muted">Exchange</span><span>{{ stock.exchange }}</span></div>
+            <div class="stat-row"><span class="text-muted">Sector</span><span>{{ stock.sector }}</span></div>
+            <div class="stat-row"><span class="text-muted">Data Source</span><span class="text-warning">Simulated Demo Series</span></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div class="card-title">Your Trades in {{ stock.symbol }}</div>
+        </div>
+        {% if user_transactions %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th class="text-right">Qty</th>
+                        <th class="text-right">Price</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tx in user_transactions %}
+                    <tr>
+                        <td>{{ tx.tx_date | date_short }}</td>
+                        <td><span class="badge {{ 'badge-buy' if tx.tx_type == 'BUY' else 'badge-sell' }}">{{ tx.tx_type }}</span></td>
+                        <td class="text-right price-cell">{{ tx.quantity | qty }}</td>
+                        <td class="text-right price-cell">{{ tx.price_per_share | currency(active_currency) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state" style="padding:20px;">
+            <p>You have not recorded any trades for {{ stock.symbol }} yet.</p>
+            <a href="{{ url_for('transactions.add', symbol=stock.symbol) }}" class="btn btn-primary btn-sm">Record First Trade</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+{% endblock %}

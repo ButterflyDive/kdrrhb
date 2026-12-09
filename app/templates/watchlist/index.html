@@ -1,0 +1,181 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+{% extends "base.html" %}
+{% block title %}Watchlist{% endblock %}
+{% block page_title %}Watchlist{% endblock %}
+
+{% block content %}
+<section class="kpi-grid" aria-label="Watchlist summary">
+    <div class="kpi-card">
+        <div class="kpi-label">Tracked Stocks</div>
+        <div class="kpi-value">{{ summary.total }}</div>
+        <div class="kpi-meta">{{ summary.no_target }} without target</div>
+    </div>
+    <div class="kpi-card is-gain">
+        <div class="kpi-label">Targets Reached</div>
+        <div class="kpi-value text-gain">{{ summary.reached }}</div>
+        <div class="kpi-meta">Demo price ≥ target price</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Actively Watching</div>
+        <div class="kpi-value">{{ summary.watching }}</div>
+        <div class="kpi-meta">Below configured target</div>
+    </div>
+    <div class="kpi-card {{ 'is-gain' if summary.avg_day_pct >= 0 else 'is-loss' }}">
+        <div class="kpi-label">Avg Daily Move</div>
+        <div class="kpi-value {{ 'text-gain' if summary.avg_day_pct >= 0 else 'text-loss' }}">{{ summary.avg_day_pct | percent }}</div>
+        <div class="kpi-meta">Across watched demo stocks</div>
+    </div>
+</section>
+
+<section class="card" style="margin-bottom:20px;">
+    <div class="card-header">
+        <div>
+            <div class="card-title">Add Stock to Watchlist</div>
+            <div class="card-subtitle">Monitor demo market prices against your custom target price</div>
+        </div>
+    </div>
+    {% if available_stocks %}
+    <form method="post" action="{{ url_for('watchlist.add') }}" class="filter-bar" style="margin-bottom:0;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group grow-2">
+            <label class="form-label" for="watchSymbol">Stock</label>
+            <select id="watchSymbol" name="symbol" class="form-control" required>
+                <option value="">Choose an NSE demo stock...</option>
+                {% for s in available_stocks %}
+                <option value="{{ s.symbol }}">{{ s.symbol }} — {{ s.company_name }} ({{ s.current_price | currency('INR') }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="watchTarget">Target Price (optional)</label>
+            <input id="watchTarget" name="target_price" type="number" step="0.01" min="0.01" class="form-control num" placeholder="e.g. 1500.00">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="watchNotes">Note (optional)</label>
+            <input id="watchNotes" name="notes" type="text" maxlength="250" class="form-control" placeholder="Entry idea">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" style="height:40px;">+ Add</button>
+    </form>
+    {% else %}
+    <p class="text-secondary" style="font-size:0.88rem;">You are already watching all stocks in the demo catalog.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <div>
+            <div class="card-title">Your Watchlist ({{ items|length }})</div>
+            <div class="card-subtitle">{{ demo_disclaimer }}</div>
+        </div>
+    </div>
+
+    <form method="get" action="{{ url_for('watchlist.index') }}" class="filter-bar">
+        <div class="form-group grow-2">
+            <label class="form-label" for="wlQuery">Filter Watchlist</label>
+            <input id="wlQuery" name="q" type="search" class="form-control" placeholder="Search symbol, company, or sector..." value="{{ filters.q }}">
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="wlStatus">Target Status</label>
+            <select id="wlStatus" name="status" class="form-control" data-auto-submit>
+                <option value="">All Status</option>
+                <option value="reached" {{ 'selected' if filters.status == 'reached' }}>Target Reached</option>
+                <option value="watching" {{ 'selected' if filters.status == 'watching' }}>Watching</option>
+                <option value="none" {{ 'selected' if filters.status == 'none' }}>No Target</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="wlSort">Sort By</label>
+            <select id="wlSort" name="sort_by" class="form-control" data-auto-submit>
+                <option value="symbol" {{ 'selected' if sort_by == 'symbol' }}>Symbol</option>
+                <option value="price" {{ 'selected' if sort_by == 'price' }}>Demo Price</option>
+                <option value="change" {{ 'selected' if sort_by == 'change' }}>Day Change</option>
+                <option value="target" {{ 'selected' if sort_by == 'target' }}>Target Price</option>
+                <option value="distance" {{ 'selected' if sort_by == 'distance' }}>Distance to Target</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label class="form-label" for="wlDir">Order</label>
+            <select id="wlDir" name="sort_dir" class="form-control" data-auto-submit>
+                <option value="asc" {{ 'selected' if sort_dir == 'asc' }}>Ascending</option>
+                <option value="desc" {{ 'selected' if sort_dir == 'desc' }}>Descending</option>
+            </select>
+        </div>
+        <div style="display:flex; gap:8px;">
+            <button type="submit" class="btn btn-primary btn-sm" style="height:40px;">Apply</button>
+            <a href="{{ url_for('watchlist.index') }}" class="btn btn-secondary btn-sm" style="height:40px;">Reset</a>
+        </div>
+    </form>
+
+    {% if items %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Stock</th>
+                    <th class="text-right">Demo Price</th>
+                    <th class="text-right">Day Chg</th>
+                    <th>Target Price &amp; Note</th>
+                    <th class="text-right">vs Target</th>
+                    <th class="text-right">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for w in items %}
+                <tr>
+                    <td>
+                        <div class="ticker-cell">
+                            <a href="{{ url_for('stocks.detail', symbol=w.symbol) }}" class="ticker-symbol">{{ w.symbol }}</a>
+                            <span class="ticker-company">{{ w.company_name }}</span>
+                        </div>
+                    </td>
+                    <td class="text-right price-cell font-semibold">{{ w.current_price | currency('INR') }}</td>
+                    <td class="text-right price-cell {{ 'text-gain' if w.day_change_pct >= 0 else 'text-loss' }}">{{ w.day_change_pct | percent }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('watchlist.update', item_id=w.id) }}" style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            <input name="target_price" type="number" step="0.01" min="0.01" class="form-control num" style="width:115px; padding:6px 8px;" placeholder="Target" value="{{ '%.2f'|format(w.target_price) if w.target_price else '' }}" aria-label="Target price for {{ w.symbol }}">
+                            <input name="notes" type="text" maxlength="250" class="form-control" style="width:140px; padding:6px 8px;" placeholder="Note" value="{{ w.notes }}" aria-label="Note for {{ w.symbol }}">
+                            <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+                        </form>
+                    </td>
+                    <td class="text-right price-cell">
+                        {% if w.target_price %}
+                            {% if w.target_status == 'reached' %}
+                            <span class="badge badge-gain">Target Hit</span>
+                            {% else %}
+                            <span class="text-secondary">{{ w.target_diff | currency('INR', signed=True) }}</span>
+                            <div class="text-muted" style="font-size:0.74rem;">{{ w.target_diff_pct | percent }}</div>
+                            {% endif %}
+                        {% else %}
+                        <span class="text-muted">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-right">
+                        <div class="actions-row">
+                            <a href="{{ url_for('transactions.add', symbol=w.symbol) }}" class="btn btn-success btn-sm">Buy</a>
+                            <form method="post" action="{{ url_for('watchlist.delete', item_id=w.id) }}" class="inline-form"
+                                  data-confirm-title="Remove Watchlist Item"
+                                  data-confirm="Remove {{ w.symbol }} from your watchlist?">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <h3>No Watchlist Stocks Yet</h3>
+        <p>Select any NSE demo stock above or click "+ Watch" from the Stock Explorer to start tracking targets.</p>
+        <a href="{{ url_for('stocks.index') }}" class="btn btn-secondary btn-sm">Open Stock Explorer</a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/filters.js') }}"></script>
+{% endblock %}

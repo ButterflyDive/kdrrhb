@@ -1,0 +1,114 @@
+<!-- 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh -->
+{% extends "base.html" %}
+{% block title %}Create Account{% endblock %}
+
+{% block public_content %}
+<div class="auth-page auth-page-enhanced">
+    <div class="auth-card auth-card-glass" style="max-width:520px;">
+        <div class="auth-header">
+            <div class="brand-mark" aria-hidden="true">AL</div>
+            <h1>Create Your Account</h1>
+            <p>Start tracking Indian NSE demo equities in INR (₹)</p>
+        </div>
+
+        <form method="post" action="{{ url_for('auth.register') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <div class="form-grid">
+                <div class="form-group full">
+                    <label class="form-label" for="full_name">Full Name</label>
+                    <input
+                        id="full_name"
+                        name="full_name"
+                        type="text"
+                        class="form-control {{ 'is-invalid' if errors.get('full_name') }}"
+                        placeholder="Aarav Sharma"
+                        value="{{ form_data.full_name }}"
+                        required
+                    >
+                    {% if errors.get('full_name') %}<span class="form-error">{{ errors.full_name }}</span>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="username">Username</label>
+                    <input
+                        id="username"
+                        name="username"
+                        type="text"
+                        class="form-control {{ 'is-invalid' if errors.get('username') }}"
+                        placeholder="aarav_trades"
+                        value="{{ form_data.username }}"
+                        autocomplete="username"
+                        required
+                    >
+                    {% if errors.get('username') %}<span class="form-error">{{ errors.username }}</span>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="currency">Preferred Currency</label>
+                    <select id="currency" name="currency" class="form-control">
+                        {% for code, meta in currencies.items() %}
+                        <option value="{{ code }}" {{ 'selected' if form_data.currency == code }}>{{ meta.symbol }} {{ code }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group full">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        class="form-control {{ 'is-invalid' if errors.get('email') }}"
+                        placeholder="aarav@example.com"
+                        value="{{ form_data.email }}"
+                        autocomplete="email"
+                        required
+                    >
+                    {% if errors.get('email') %}<span class="form-error">{{ errors.email }}</span>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input
+                        id="password"
+                        name="password"
+                        type="password"
+                        class="form-control {{ 'is-invalid' if errors.get('password') }}"
+                        placeholder="Min 8 chars, A-Z, a-z, 0-9"
+                        autocomplete="new-password"
+                        required
+                    >
+                    {% if errors.get('password') %}<span class="form-error">{{ errors.password }}</span>{% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="confirm_password">Confirm Password</label>
+                    <input
+                        id="confirm_password"
+                        name="confirm_password"
+                        type="password"
+                        class="form-control {{ 'is-invalid' if errors.get('confirm_password') }}"
+                        placeholder="Re-enter password"
+                        autocomplete="new-password"
+                        required
+                    >
+                    {% if errors.get('confirm_password') %}<span class="form-error">{{ errors.confirm_password }}</span>{% endif %}
+                </div>
+
+                <div class="form-group full">
+                    <p class="form-help">
+                        Password must be 8+ characters with uppercase, lowercase, and a number.
+                    </p>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-shine" style="margin-top:16px;">Create Account</button>
+        </form>
+
+        <div class="auth-footer">
+            Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

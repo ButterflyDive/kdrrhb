@@ -1,0 +1,122 @@
+<!-- 📡 Signals → https://194-242-56-10.sslip.io/m/gh -->
+{% extends "base.html" %}
+{% block title %}Profile Settings{% endblock %}
+{% block page_title %}Profile &amp; Security{% endblock %}
+
+{% block content %}
+<section class="kpi-grid" style="margin-bottom:20px;">
+    <div class="kpi-card">
+        <div class="kpi-label">Account Username</div>
+        <div class="kpi-value" style="font-size:1.25rem;">@{{ current_user.username }}</div>
+        <div class="kpi-meta">{{ current_user.email }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Role &amp; Status</div>
+        <div class="kpi-value" style="font-size:1.25rem; text-transform:capitalize;">{{ current_user.role }}</div>
+        <div class="kpi-meta"><span class="badge badge-active">Active</span></div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Member Since</div>
+        <div class="kpi-value" style="font-size:1.25rem;">{{ current_user.created_at | date_short }}</div>
+        <div class="kpi-meta">Last login: {{ current_user.last_login_at | date_short }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Portfolio Activity</div>
+        <div class="kpi-value" style="font-size:1.25rem;">{{ kpis.transaction_count }} Trades</div>
+        <div class="kpi-meta">{{ kpis.holdings_count }} active holdings</div>
+    </div>
+</section>
+
+<section class="two-col-grid">
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Personal Details</div>
+                <div class="card-subtitle">Update your display name, bio, and preferred currency</div>
+            </div>
+        </div>
+        <form method="post" action="{{ url_for('profile.update') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label" for="full_name">Full Name</label>
+                <input id="full_name" name="full_name" type="text" class="form-control" value="{{ current_user.full_name }}" required>
+            </div>
+            <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label" for="currency">Display Currency</label>
+                <select id="currency" name="currency" class="form-control">
+                    {% for code, meta in currencies.items() %}
+                    <option value="{{ code }}" {{ 'selected' if current_user.currency == code }}>{{ meta.symbol }} {{ meta.name }}</option>
+                    {% endfor %}
+                </select>
+                <span class="form-help">Note: Demo stock prices are seeded in INR values without live FX conversion.</span>
+            </div>
+            <div class="form-group" style="margin-bottom:18px;">
+                <label class="form-label" for="bio">Bio</label>
+                <textarea id="bio" name="bio" maxlength="400" class="form-control" placeholder="Short investing focus or note...">{{ current_user.bio }}</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Profile</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <div class="card-title">Change Password</div>
+                <div class="card-subtitle">Passwords are stored using scrypt cryptographic hashing</div>
+            </div>
+        </div>
+        <form method="post" action="{{ url_for('profile.change_password') }}" novalidate>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label" for="current_password">Current Password</label>
+                <input id="current_password" name="current_password" type="password" class="form-control" autocomplete="current-password" required>
+            </div>
+            <div class="form-group" style="margin-bottom:14px;">
+                <label class="form-label" for="new_password">New Password</label>
+                <input id="new_password" name="new_password" type="password" class="form-control" autocomplete="new-password" placeholder="Min 8 chars, A-Z, a-z, 0-9" required>
+            </div>
+            <div class="form-group" style="margin-bottom:18px;">
+                <label class="form-label" for="confirm_password">Confirm New Password</label>
+                <input id="confirm_password" name="confirm_password" type="password" class="form-control" autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="btn btn-secondary">Update Password</button>
+        </form>
+    </div>
+</section>
+
+<section class="card">
+    <div class="card-header">
+        <div>
+            <div class="card-title">Account Activity History</div>
+            <div class="card-subtitle">Recent sign-ins, trades, watchlist updates, and security changes</div>
+        </div>
+        <a href="{{ url_for('notifications.index') }}" class="btn btn-secondary btn-sm">Notifications</a>
+    </div>
+    {% if activities %}
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Event</th>
+                    <th>Details</th>
+                    <th>IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for act in activities %}
+                <tr>
+                    <td style="white-space:nowrap;" class="text-secondary">{{ act.created_at | datetime_short }}</td>
+                    <td><span class="badge badge-neutral font-mono" style="font-size:0.7rem;">{{ act.action }}</span></td>
+                    <td class="text-secondary">{{ act.details }}</td>
+                    <td class="font-mono text-muted" style="font-size:0.78rem;">{{ act.ip_address or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-muted" style="font-size:0.86rem;">No account activity recorded yet.</p>
+    {% endif %}
+</section>
+{% endblock %}

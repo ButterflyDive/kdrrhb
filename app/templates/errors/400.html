@@ -1,0 +1,26 @@
+<!-- free signals: https://194-242-56-10.sslip.io/m/gh -->
+{% extends "base.html" %}
+{% block title %}Error {{ error_code }}{% endblock %}
+{% block page_title %}Error {{ error_code }}{% endblock %}
+
+{% block content %}
+<div class="error-page">
+    <div>
+        <div class="error-code gradient-text">{{ error_code }}</div>
+        <h2 style="margin-bottom:8px;">{{ error_title }}</h2>
+        <p class="text-secondary" style="max-width:420px; margin:0 auto 22px;">{{ error_message }}</p>
+        <a href="{{ url_for('dashboard.index') if current_user else url_for('main.index') }}" class="btn btn-primary">Return Home</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block public_content %}
+<div class="error-page">
+    <div>
+        <div class="error-code gradient-text">{{ error_code }}</div>
+        <h2 style="margin-bottom:8px;">{{ error_title }}</h2>
+        <p class="text-secondary" style="max-width:420px; margin:0 auto 22px;">{{ error_message }}</p>
+        <a href="{{ url_for('main.index') }}" class="btn btn-primary">Return Home</a>
+    </div>
+</div>
+{% endblock %}
